@@ -12,3 +12,6 @@
 ### QA & Regression Additions (@23471a4392)
 - Added warranty parameter clamping, multi-policy precedence, claim reassignment recovery, SLA boundary, and responsive layout polish.
 
+### Verification & Security Additions (@Ramyasree1725)
+- Added UTF-8 CSV validation, admin log filtering, uppercase document normalization, unverified provider directory hiding, Chart.js canvas cleanup, and parameterized API authentication tests.
+
