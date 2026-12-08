@@ -12,11 +12,7 @@
 
         <form method="POST" action="{{ url_for('auth.login') }}">
           {{ form.hidden_tag() }}
-          <div class="mb-3">
-            {{ form.email.label(class="form-label") }}
-            {{ form.email(class="form-control", placeholder="you@example.com") }}
-            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
-          </div>
+          {% include "auth/_email_field.html" %}
           <div class="mb-3">
             <div class="d-flex justify-content-between align-items-center">
               {{ form.password.label(class="form-label mb-1") }}

@@ -1,0 +1,5 @@
+<div class="mb-3">
+  {{ form.email.label(class="form-label") }}
+  {{ form.email(class="form-control", placeholder="you@example.com") }}
+  {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+</div>
