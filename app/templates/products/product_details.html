@@ -52,13 +52,8 @@
         <a href="{{ url_for('documents.upload_document', product_id=product.id) }}" class="small fw-semibold">+ Upload</a>
       </div>
       {% for doc in product.documents %}
-        <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
-          <div class="text-truncate me-2">
-            <a href="{{ url_for('documents.document_details', doc_id=doc.id) }}" class="fw-semibold small d-block text-truncate">{{ doc.title }}</a>
-            <span class="text-muted" style="font-size:0.75rem;">{{ doc.document_type }} · {{ doc.human_size }}</span>
-          </div>
-          <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}" class="btn btn-outline-stone btn-sm"><i class="bi bi-download"></i></a>
-        </div>
+        {% set is_last = loop.last %}
+        {% include "partials/_doc_list_row.html" %}
       {% else %}
         <p class="small text-muted mb-0">No documents attached yet.</p>
       {% endfor %}
