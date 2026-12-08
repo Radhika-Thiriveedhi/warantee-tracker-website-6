@@ -166,3 +166,12 @@
   font-size: 0.76rem;
   font-weight: 700;
 }
+
+.cm-kpi-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cm-kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cm-shadow-sm);
+}

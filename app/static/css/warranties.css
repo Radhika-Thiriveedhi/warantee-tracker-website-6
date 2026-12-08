@@ -25,3 +25,9 @@
   border-radius: var(--cm-radius-md);
   padding: 1rem 1.15rem;
 }
+
+.cm-warranty-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+}

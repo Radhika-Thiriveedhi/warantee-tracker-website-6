@@ -52,3 +52,10 @@
   border-radius: var(--cm-radius-sm);
   border: 1px solid var(--cm-border);
 }
+
+.cm-serial-chip button {
+  border: 0;
+  background: transparent;
+  color: var(--cm-sage);
+  padding: 0 0.2rem;
+}
