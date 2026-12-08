@@ -1,0 +1,15 @@
+<div class="row g-3 mb-3">
+  <div class="col-md-4">{{ form.claim_type.label(class="form-label") }}{{ form.claim_type(class="form-select") }}</div>
+  <div class="col-md-4">{{ form.issue_category.label(class="form-label") }}{{ form.issue_category(class="form-select") }}</div>
+  <div class="col-md-4">{{ form.priority.label(class="form-label") }}{{ form.priority(class="form-select") }}</div>
+</div>
+<div class="mb-3">
+  {{ form.issue_title.label(class="form-label") }}
+  {{ form.issue_title(class="form-control", placeholder=title_placeholder|default('')) }}
+  {% for e in form.issue_title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+</div>
+<div class="mb-3">
+  {{ form.issue_description.label(class="form-label") }}
+  {{ form.issue_description(class="form-control", rows=4, placeholder=desc_placeholder|default('')) }}
+  {% for e in form.issue_description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+</div>
