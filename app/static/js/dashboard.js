@@ -13,3 +13,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+  const filterCountBadge = document.getElementById("cmDashboardVisibleCount");
+  if (quickSearch && filterCountBadge) {
+    const refreshCount = () => {
+      const visible = document.querySelectorAll("[data-filter-row]:not(.d-none)").length;
+      filterCountBadge.textContent = String(visible);
+    };
+    quickSearch.addEventListener("input", refreshCount);
+    refreshCount();
+  }
