@@ -1,0 +1,12 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="{{ container_class|default('mb-3') }}">
+      {% for category, msg in messages %}
+        <div class="cm-alert cm-alert-{{ category if category in ['success','warning','danger','info'] else 'info' }} mb-2 d-flex justify-content-between align-items-center" data-autohide="{{ 'false' if category == 'danger' else 'true' }}">
+          <span>{{ msg }}</span>
+          <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
