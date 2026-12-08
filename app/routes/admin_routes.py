@@ -15,6 +15,7 @@ from app.models.user import User
 from app.services.notification_service import create_notification, log_activity
 from app.utils.constants import VALID_ROLES
 from app.utils.decorators import admin_required
+from app.utils.pagination import paginate_items
 from app.utils.permissions import get_provider_or_404
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -276,4 +277,31 @@ def api_overview():
         "claims": Claim.query.count(),
         "providers_total": ServiceProvider.query.count(),
         "providers_verified": ServiceProvider.query.filter_by(is_verified=True).count(),
+    })
+
+
+@admin_bp.route("/api/activity-logs")
+@login_required
+@admin_required
+def api_activity_logs():
+    """Return paginated JSON audit log entries filtered by optional action query."""
+    action_filter = request.args.get("action", "").strip()
+    q = ActivityLog.query
+    if action_filter:
+        q = q.filter(ActivityLog.action.ilike(f"%{action_filter}%"))
+    rows = q.order_by(ActivityLog.created_at.desc()).all()
+    page_data = paginate_items(rows, page=request.args.get("page", 1), per_page=request.args.get("per_page", 20))
+    return jsonify({
+        "page": page_data["page"],
+        "total": page_data["total"],
+        "total_pages": page_data["total_pages"],
+        "items": [
+            {
+                "id": log.id,
+                "action": log.action,
+                "entity_type": log.entity_type,
+                "description": log.description,
+            }
+            for log in page_data["items"]
+        ],
     })
