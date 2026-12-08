@@ -14,3 +14,6 @@
 | `GET /service-history/api/list` | Authenticated | Repair and maintenance log entries |
 | `GET /notifications/unread-count` | Authenticated | Unread alert badge counter |
 | `GET /admin/api/overview` | Admin Only | Platform-wide operational metrics |
+
+## Status Codes
+- All authenticated endpoints enforce Flask-Login redirects (`302`) for anonymous requests and `403` for cross-tenant object access.
