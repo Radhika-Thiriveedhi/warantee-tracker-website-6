@@ -106,3 +106,32 @@ def login_as(client, email: str, password: str):
         data={"email": email, "password": password},
         follow_redirects=True,
     )
+
+
+def make_registered_product(customer, category_id, brand="Lenovo", product_name="ThinkPad X1", serial="SN-FACTORY-1", months=12, purchase_date=None):
+    """Create a RegisteredProduct + Warranty test record cleanly without repeating boilerplate."""
+    from app.services.product_service import register_product_with_warranty
+
+    return register_product_with_warranty(
+        customer=customer,
+        category_id=category_id,
+        product_name=product_name,
+        brand=brand,
+        model_number="M-100",
+        serial_number=serial,
+        purchase_date=purchase_date or date.today(),
+        purchase_price=999.0,
+        warranty_duration_months=months,
+    )
+
+
+def get_seed_actors():
+    """Return dict containing seeded category, customer, other_customer, provider, and admin records."""
+    return {
+        "category": ProductCategory.query.first(),
+        "customer": User.query.filter_by(email="customer@test.com").first(),
+        "other": User.query.filter_by(email="other@test.com").first(),
+        "provider_user": User.query.filter_by(email="provider@test.com").first(),
+        "provider": ServiceProvider.query.first(),
+        "admin": User.query.filter_by(email="admin@test.com").first(),
+    }

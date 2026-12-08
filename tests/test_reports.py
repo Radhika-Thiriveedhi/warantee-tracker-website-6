@@ -1,30 +1,15 @@
 """Analytics dashboards and CSV/PDF export generation tests."""
 
 from datetime import date
-from app.models.product_category import ProductCategory
-from app.models.service_provider import ServiceProvider
-from app.models.user import User
 from app.services.claim_service import submit_claim
-from app.services.product_service import register_product_with_warranty
-from tests.conftest import login_as
+from tests.conftest import get_seed_actors, login_as, make_registered_product
 
 
 def test_reports_views_and_csv_pdf_exports(client, app):
     with app.app_context():
-        customer = User.query.filter_by(email="customer@test.com").first()
-        cat = ProductCategory.query.first()
-        sp = ServiceProvider.query.first()
-        prod = register_product_with_warranty(
-            customer=customer,
-            category_id=cat.id,
-            product_name="Yoga Pro 9",
-            brand="Lenovo",
-            model_number="YP9",
-            serial_number="LEN-REP-09",
-            purchase_date=date.today(),
-            purchase_price=1450.0,
-            warranty_duration_months=24,
-        )
+        actors = get_seed_actors()
+        customer, cat, sp = actors["customer"], actors["category"], actors["provider"]
+        prod = make_registered_product(customer, cat.id, brand="Lenovo", product_name="Yoga Pro 9", serial="LEN-REP-09", months=24)
         submit_claim(
             customer=customer,
             registered_product=prod,
