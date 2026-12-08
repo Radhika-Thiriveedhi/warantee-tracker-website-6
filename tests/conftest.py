@@ -101,6 +101,7 @@ def client(app):
 
 
 def login_as(client, email: str, password: str):
+    client.get("/auth/logout", follow_redirects=False)
     return client.post(
         "/auth/login",
         data={"email": email, "password": password},
