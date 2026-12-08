@@ -51,7 +51,7 @@ class ProfileUpdateForm(FlaskForm):
     service_city = StringField("Service City", validators=[Optional(), Length(max=80)])
     service_state = StringField("Service State", validators=[Optional(), Length(max=80)])
     address = StringField("Workshop Address", validators=[Optional(), Length(max=255)])
-    license_number = StringField("Certification / License #", validators=[Optional(), Length(max=80)])
+    certification_number = StringField("Certification / Accreditation #", validators=[Optional(), Length(max=80)])
     turnaround_days = IntegerField(
         "Estimated Turnaround (days)",
         validators=[Optional(), NumberRange(min=1, max=60)],

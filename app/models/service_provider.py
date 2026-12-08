@@ -24,7 +24,7 @@ class ServiceProvider(db.Model):
     service_city = db.Column(db.String(80), default="")
     service_state = db.Column(db.String(80), default="")
     address = db.Column(db.String(255), default="")
-    license_number = db.Column(db.String(80), default="")
+    certification_number = db.Column(db.String(80), default="")
     turnaround_days = db.Column(db.Integer, default=5, nullable=False)
     rating = db.Column(db.Float, default=4.7, nullable=False)
     is_verified = db.Column(db.Boolean, default=False, nullable=False)
