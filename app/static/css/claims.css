@@ -79,3 +79,21 @@
   border: 2px solid #FFFFFF;
   box-shadow: 0 0 0 2px var(--cm-sage-soft);
 }
+
+.cm-sla-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--cm-border);
+  background: var(--cm-stone);
+}
+
+.cm-sla-breached {
+  background: var(--cm-brick-soft);
+  color: var(--cm-brick);
+  border-color: #E7B8B2;
+}
