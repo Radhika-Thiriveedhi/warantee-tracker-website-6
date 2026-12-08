@@ -61,3 +61,31 @@ def format_currency(amount: float | int | None, currency: str = "USD") -> str:
     val = float(amount or 0.0)
     symbol = "$" if currency == "USD" else f"{currency} "
     return f"{symbol}{val:,.2f}"
+
+
+def parse_iso_date(value: str | None) -> date | None:
+    """Safely parse YYYY-MM-DD date string or return None."""
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value.strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def is_within_days(expiry_date: date, window_days: int = 30, as_of: date | None = None) -> bool:
+    """Return True when expiry_date falls between today and today + window_days inclusive."""
+    rem = calculate_days_remaining(expiry_date, as_of=as_of)
+    return 0 <= rem <= max(0, window_days)
+
+
+def format_duration_months(months: int) -> str:
+    """Return human-readable warranty term (e.g. '2 yrs 6 mos')."""
+    total = max(1, int(months or 1))
+    yrs, rem = divmod(total, 12)
+    parts = []
+    if yrs:
+        parts.append(f"{yrs} yr{'s' if yrs != 1 else ''}")
+    if rem:
+        parts.append(f"{rem} mo{'s' if rem != 1 else ''}")
+    return " ".join(parts)
