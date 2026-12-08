@@ -62,3 +62,14 @@ def contact():
 @home_bp.route("/health")
 def health():
     return jsonify({"status": "ok", "app": "ClaimMate"}), 200
+
+
+@home_bp.route("/api/stats")
+def api_stats():
+    """Return non-sensitive platform catalog and partner readiness counts."""
+    return jsonify({
+        "service": "ClaimMate",
+        "categories": ProductCategory.query.count(),
+        "verified_providers": ServiceProvider.query.filter_by(is_verified=True).count(),
+        "available_providers": ServiceProvider.query.filter_by(is_verified=True, is_available=True).count(),
+    }), 200
