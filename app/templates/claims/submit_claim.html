@@ -22,24 +22,9 @@
 
     <div id="cmClaimWarrantyIndicator" class="cm-alert mb-3 d-none"></div>
 
-    <div class="row g-3 mb-3">
-      <div class="col-md-4">{{ form.claim_type.label(class="form-label") }}{{ form.claim_type(class="form-select") }}</div>
-      <div class="col-md-4">{{ form.issue_category.label(class="form-label") }}{{ form.issue_category(class="form-select") }}</div>
-      <div class="col-md-4">{{ form.priority.label(class="form-label") }}{{ form.priority(class="form-select") }}</div>
-    </div>
-
-    <div class="mb-3">
-      {{ form.issue_title.label(class="form-label") }}
-      {{ form.issue_title(class="form-control", placeholder="Brief headline of the symptom (e.g. Left USB-C port stopped charging)") }}
-      {% for e in form.issue_title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-    </div>
-
-    <div class="mb-3">
-      {{ form.issue_description.label(class="form-label") }}
-      {{ form.issue_description(class="form-control", rows=4, placeholder="Describe when the problem started, troubleshooting tried, and any error codes displayed...") }}
-      {% for e in form.issue_description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
-    </div>
-
+    {% set title_placeholder = "Brief headline of the symptom (e.g. Left USB-C port stopped charging)" %}
+    {% set desc_placeholder = "Describe when the problem started, troubleshooting tried, and any error codes displayed..." %}
+    {% include "claims/_claim_core_fields.html" %}
     <div class="row g-3 mb-4">
       <div class="col-md-7">{{ form.preferred_provider_id.label(class="form-label") }}{{ form.preferred_provider_id(class="form-select") }}</div>
       <div class="col-md-5">{{ form.attachment.label(class="form-label") }}{{ form.attachment(class="form-control") }}</div>
