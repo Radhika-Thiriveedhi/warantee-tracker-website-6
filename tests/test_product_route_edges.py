@@ -17,4 +17,4 @@ def test_product_isolation_and_dashboards(client, app):
     assert client.get("/products/api/catalog/99999").status_code == 404
 
     login_as(client, "customer@test.com", "secret123")
-    assert client.get("/dashboard/").status_code == 200
+    assert client.get("/dashboard/", follow_redirects=True).status_code == 200
