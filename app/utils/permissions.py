@@ -5,6 +5,7 @@ from extensions import db
 from app.models.document import Document
 from app.models.registered_product import RegisteredProduct
 from app.models.claim import Claim
+from app.models.service_provider import ServiceProvider
 from app.utils.constants import ROLE_ADMIN, ROLE_CUSTOMER, ROLE_PROVIDER
 
 
@@ -102,3 +103,14 @@ def get_accessible_products_for_user(user) -> list[RegisteredProduct]:
     if not user.is_admin:
         query = query.filter_by(customer_id=user.id)
     return query.order_by(RegisteredProduct.product_name.asc()).all()
+
+
+def get_provider_or_404(provider_id: int, user, require_verified_or_admin: bool = True) -> ServiceProvider:
+    """Fetch ServiceProvider or abort 404/403 when unverified and caller is neither owner nor admin."""
+    provider = db.session.get(ServiceProvider, provider_id)
+    if not provider:
+        abort(404)
+    if require_verified_or_admin and not provider.is_verified:
+        if not (user.is_admin or provider.user_id == user.id):
+            abort(403)
+    return provider

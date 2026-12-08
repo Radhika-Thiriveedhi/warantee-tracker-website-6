@@ -15,6 +15,7 @@ from app.models.user import User
 from app.services.notification_service import create_notification, log_activity
 from app.utils.constants import VALID_ROLES
 from app.utils.decorators import admin_required
+from app.utils.permissions import get_provider_or_404
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -208,9 +209,7 @@ def providers():
 @login_required
 @admin_required
 def toggle_provider_verify(provider_id: int):
-    sp = db.session.get(ServiceProvider, provider_id)
-    if not sp:
-        abort(404)
+    sp = get_provider_or_404(provider_id, current_user, require_verified_or_admin=False)
     sp.is_verified = not sp.is_verified
     label = "verified" if sp.is_verified else "unverified"
     if sp.user_id:
