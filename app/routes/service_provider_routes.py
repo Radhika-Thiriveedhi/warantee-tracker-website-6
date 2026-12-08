@@ -1,6 +1,6 @@
 """Service provider directory and provider claim processing routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -162,3 +162,25 @@ def update_claim_status(claim_id: int):
     return render_template(
         "providers/update_claim_status.html", form=form, claim=claim
     )
+
+
+@provider_bp.route("/api/list")
+@login_required
+def api_list_providers():
+    """Return JSON list of verified repair partners with active workload."""
+    q = ServiceProvider.query
+    if not current_user.is_admin:
+        q = q.filter_by(is_verified=True)
+    rows = q.order_by(ServiceProvider.rating.desc()).all()
+    return jsonify([
+        {
+            "id": sp.id,
+            "company_name": sp.company_name,
+            "service_city": sp.service_city,
+            "specialization": sp.specialization,
+            "rating": sp.rating,
+            "active_claims": sp.active_claim_count,
+            "is_verified": sp.is_verified,
+        }
+        for sp in rows
+    ])
