@@ -1,10 +1,6 @@
-"""Development launcher for ClaimMate."""
+"""Development launcher delegating to the primary ClaimMate WSGI instance."""
 
-from dotenv import load_dotenv
-from app import create_app
-
-load_dotenv()
-app = create_app()
+from app import app  # noqa: F401
 
 if __name__ == "__main__":
     app.run(debug=True, host="127.0.0.1", port=5000)
