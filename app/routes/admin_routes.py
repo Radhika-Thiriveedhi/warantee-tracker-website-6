@@ -1,7 +1,7 @@
 """Administrator management console routes for users, products, providers, claims, and logs."""
 
 import re
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -264,3 +264,17 @@ def activity_logs():
     return render_template(
         "admin/activity_logs.html", logs=logs, action_filter=action_filter
     )
+
+
+@admin_bp.route("/api/overview")
+@login_required
+@admin_required
+def api_overview():
+    """Return platform-wide metrics for administrators."""
+    return jsonify({
+        "users": User.query.count(),
+        "registered_products": RegisteredProduct.query.count(),
+        "claims": Claim.query.count(),
+        "providers_total": ServiceProvider.query.count(),
+        "providers_verified": ServiceProvider.query.filter_by(is_verified=True).count(),
+    })
