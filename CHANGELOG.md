@@ -8,3 +8,7 @@
 ### Changed
 - Eliminated duplicated WTForms fields, Jinja form partials, JS expiry calculators, and route lookup boilerplate.
 - Standardized partner accreditation (`certification_number`) across schemas, forms, and views.
+
+### QA & Regression Additions (@23471a4392)
+- Added warranty parameter clamping, multi-policy precedence, claim reassignment recovery, SLA boundary, and responsive layout polish.
+
