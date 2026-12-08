@@ -12,7 +12,7 @@ from app.models.registered_product import RegisteredProduct
 from app.services.document_service import remove_document, store_document
 from app.utils.constants import DOCUMENT_TYPES
 from app.utils.file_handler import resolve_upload_path
-from app.utils.permissions import can_access_document, can_edit_product
+from app.utils.permissions import can_edit_product, get_accessible_products_for_user, get_document_or_404
 
 document_bp = Blueprint("documents", __name__, url_prefix="/documents")
 
@@ -61,23 +61,15 @@ def document_list():
 @login_required
 def upload_document():
     form = DocumentUploadForm()
-    if current_user.is_admin:
-        products = RegisteredProduct.query.order_by(RegisteredProduct.product_name.asc()).all()
-        claims = Claim.query.order_by(Claim.submitted_at.desc()).all()
-    elif current_user.is_provider and current_user.service_provider:
-        pid = current_user.service_provider.id
-        claims = Claim.query.filter_by(assigned_provider_id=pid).all()
-        products = [c.registered_product for c in claims]
+    if current_user.is_provider and current_user.service_provider:
+        claims = Claim.query.filter_by(assigned_provider_id=current_user.service_provider.id).all()
+        products = list({c.registered_product.id: c.registered_product for c in claims}.values())
     else:
-        products = (
-            RegisteredProduct.query.filter_by(customer_id=current_user.id)
-            .order_by(RegisteredProduct.product_name.asc())
-            .all()
-        )
+        products = get_accessible_products_for_user(current_user)
         claims = (
-            Claim.query.filter_by(customer_id=current_user.id)
-            .order_by(Claim.submitted_at.desc())
-            .all()
+            Claim.query.order_by(Claim.submitted_at.desc()).all()
+            if current_user.is_admin
+            else Claim.query.filter_by(customer_id=current_user.id).order_by(Claim.submitted_at.desc()).all()
         )
 
     if not products:
@@ -132,22 +124,14 @@ def upload_document():
 @document_bp.route("/<int:doc_id>")
 @login_required
 def document_details(doc_id: int):
-    document = db.session.get(Document, doc_id)
-    if not document:
-        abort(404)
-    if not can_access_document(current_user, document):
-        abort(403)
+    document = get_document_or_404(doc_id, current_user)
     return render_template("documents/document_details.html", document=document)
 
 
 @document_bp.route("/<int:doc_id>/download")
 @login_required
 def download_document(doc_id: int):
-    document = db.session.get(Document, doc_id)
-    if not document:
-        abort(404)
-    if not can_access_document(current_user, document):
-        abort(403)
+    document = get_document_or_404(doc_id, current_user)
     path = resolve_upload_path(document.file_path)
     if not path or not os.path.isfile(path):
         flash("Stored file could not be found on disk.", "danger")
@@ -163,11 +147,7 @@ def download_document(doc_id: int):
 @document_bp.route("/<int:doc_id>/preview")
 @login_required
 def preview_document(doc_id: int):
-    document = db.session.get(Document, doc_id)
-    if not document:
-        abort(404)
-    if not can_access_document(current_user, document):
-        abort(403)
+    document = get_document_or_404(doc_id, current_user)
     path = resolve_upload_path(document.file_path)
     if not path or not os.path.isfile(path):
         abort(404)

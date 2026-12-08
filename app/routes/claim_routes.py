@@ -28,7 +28,7 @@ from app.utils.constants import (
     ROLE_CUSTOMER,
 )
 from app.utils.decorators import admin_required, role_required
-from app.utils.permissions import can_view_claim
+from app.utils.permissions import get_accessible_products_for_user, get_claim_or_404
 
 claim_bp = Blueprint("claims", __name__, url_prefix="/claims")
 
@@ -73,16 +73,7 @@ def claim_list():
 @role_required(ROLE_CUSTOMER, ROLE_ADMIN)
 def submit_claim():
     form = SubmitClaimForm()
-    if current_user.is_admin:
-        products = RegisteredProduct.query.order_by(
-            RegisteredProduct.product_name.asc()
-        ).all()
-    else:
-        products = (
-            RegisteredProduct.query.filter_by(customer_id=current_user.id)
-            .order_by(RegisteredProduct.product_name.asc())
-            .all()
-        )
+    products = get_accessible_products_for_user(current_user)
 
     if not products:
         flash("Please register a product first before submitting a claim.", "warning")
@@ -166,11 +157,7 @@ def submit_claim():
 @claim_bp.route("/<int:claim_id>")
 @login_required
 def claim_details(claim_id: int):
-    claim = db.session.get(Claim, claim_id)
-    if not claim:
-        abort(404)
-    if not can_view_claim(current_user, claim):
-        abort(403)
+    claim = get_claim_or_404(claim_id, current_user)
 
     assign_form = AssignClaimProviderForm()
     providers = (
@@ -272,11 +259,7 @@ def cancel_claim(claim_id: int):
 @claim_bp.route("/<int:claim_id>/history")
 @login_required
 def claim_history(claim_id: int):
-    claim = db.session.get(Claim, claim_id)
-    if not claim:
-        abort(404)
-    if not can_view_claim(current_user, claim):
-        abort(403)
+    claim = get_claim_or_404(claim_id, current_user)
     return render_template("claims/claim_history.html", claim=claim)
 
 

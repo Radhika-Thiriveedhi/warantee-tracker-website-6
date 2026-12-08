@@ -18,7 +18,7 @@ from app.services.warranty_service import (
     get_warranties_for_user,
 )
 from app.utils.date_helpers import calculate_expiry_date, format_date_human
-from app.utils.permissions import can_edit_product, can_view_product
+from app.utils.permissions import can_edit_product, can_view_product, get_accessible_products_for_user
 
 warranty_bp = Blueprint("warranties", __name__, url_prefix="/warranties")
 
@@ -69,14 +69,7 @@ def warranty_details(warranty_id: int):
 @login_required
 def add_or_extend(product_id: int | None = None):
     form = WarrantyForm()
-    if current_user.is_admin:
-        products = RegisteredProduct.query.order_by(RegisteredProduct.product_name.asc()).all()
-    else:
-        products = (
-            RegisteredProduct.query.filter_by(customer_id=current_user.id)
-            .order_by(RegisteredProduct.product_name.asc())
-            .all()
-        )
+    products = get_accessible_products_for_user(current_user)
     if not products:
         flash("Register a product first before adding a warranty.", "warning")
         return redirect(url_for("products.register_product"))
