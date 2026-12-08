@@ -13,7 +13,7 @@ from app.services.claim_service import (
 )
 from app.utils.constants import ROLE_ADMIN, ROLE_PROVIDER
 from app.utils.decorators import role_required
-from app.utils.permissions import can_update_claim
+from app.utils.permissions import can_update_claim, get_provider_or_404
 
 provider_bp = Blueprint("providers", __name__, url_prefix="/providers")
 
@@ -54,13 +54,7 @@ def provider_list():
 @provider_bp.route("/<int:provider_id>")
 @login_required
 def provider_details(provider_id: int):
-    provider = db.session.get(ServiceProvider, provider_id)
-    if not provider:
-        abort(404)
-    if not provider.is_verified and not (
-        current_user.is_admin or provider.user_id == current_user.id
-    ):
-        abort(403)
+    provider = get_provider_or_404(provider_id, current_user)
 
     completed_count = provider.assigned_claims.filter_by(status="Resolved").count()
     return render_template(
