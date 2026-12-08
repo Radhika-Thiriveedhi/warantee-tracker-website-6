@@ -23,6 +23,7 @@ from app.utils.constants import (
     WARRANTY_STATUS_EXPIRING,
 )
 from app.utils.date_helpers import format_currency, format_date_human
+from app.utils.validators import sanitize_csv_cell
 
 
 def build_analytics_summary(user=None) -> dict:
@@ -123,8 +124,9 @@ def _write_csv(subfolder: str, prefix: str, headers: list[str], rows: list[list]
     path = os.path.join(_export_dir(subfolder), f"{prefix}_{stamp}.csv")
     with open(path, "w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
-        writer.writerow(headers)
-        writer.writerows(rows)
+        writer.writerow([sanitize_csv_cell(h) for h in headers])
+        for row in rows:
+            writer.writerow([sanitize_csv_cell(c) for c in row])
     return path
 
 
