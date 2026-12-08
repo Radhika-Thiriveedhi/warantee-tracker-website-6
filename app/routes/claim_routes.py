@@ -29,6 +29,7 @@ from app.utils.constants import (
 )
 from app.utils.decorators import admin_required, role_required
 from app.utils.permissions import get_accessible_products_for_user, get_claim_or_404
+from app.utils.sla import compute_claim_sla_status
 
 claim_bp = Blueprint("claims", __name__, url_prefix="/claims")
 
@@ -286,9 +287,6 @@ def assign_provider(claim_id: int):
         except ValueError as exc:
             flash(str(exc), "danger")
     return redirect(url_for("claims.claim_details", claim_id=claim.id))
-
-
-from app.utils.sla import compute_claim_sla_status
 
 
 @claim_bp.route("/api/list")
