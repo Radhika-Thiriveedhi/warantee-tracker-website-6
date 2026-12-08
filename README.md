@@ -63,3 +63,10 @@ Open **`http://127.0.0.1:5000`** in your browser.
 ```bash
 pytest -v
 ```
+
+## Engineering & Verification Tooling
+- **Automated Hygiene & Quality Gate**: `python scripts/check_quality.py`
+- **Live Blueprint & Diagnostic Verification**: `python scripts/verify_platform.py`
+- **Automated Test Suite**: `pytest -v`
+- **Architecture & Security Guides**: See `docs/ARCHITECTURE.md`, `docs/RBAC_SECURITY.md`, and `docs/API_REFERENCE.md`.
+
