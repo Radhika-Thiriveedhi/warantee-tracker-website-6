@@ -5,11 +5,7 @@ import csv
 from datetime import datetime
 import os
 from flask import current_app
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter, landscape
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from app.utils.pdf_report import render_tabular_pdf
 
 from app.models.claim import Claim
 from app.models.registered_product import RegisteredProduct
@@ -130,93 +126,10 @@ def _write_csv(subfolder: str, prefix: str, headers: list[str], rows: list[list]
     return path
 
 
-def _write_pdf(
-    subfolder: str,
-    prefix: str,
-    title: str,
-    subtitle: str,
-    headers: list[str],
-    rows: list[list],
-) -> str:
+def _write_pdf(subfolder: str, prefix: str, title: str, subtitle: str, headers: list[str], rows: list[list]) -> str:
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     path = os.path.join(_export_dir(subfolder), f"{prefix}_{stamp}.pdf")
-
-    doc = SimpleDocTemplate(
-        path,
-        pagesize=landscape(letter),
-        leftMargin=0.45 * inch,
-        rightMargin=0.45 * inch,
-        topMargin=0.5 * inch,
-        bottomMargin=0.5 * inch,
-    )
-    styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        "ClaimMateTitle",
-        parent=styles["Heading1"],
-        fontSize=17,
-        textColor=colors.HexColor("#1F1D1A"),
-        spaceAfter=4,
-    )
-    sub_style = ParagraphStyle(
-        "ClaimMateSub",
-        parent=styles["Normal"],
-        fontSize=9.5,
-        textColor=colors.HexColor("#615B52"),
-        spaceAfter=14,
-    )
-    cell_style = ParagraphStyle(
-        "ClaimMateCell",
-        parent=styles["Normal"],
-        fontSize=8.5,
-        textColor=colors.HexColor("#1F1D1A"),
-        leading=11,
-    )
-    header_style = ParagraphStyle(
-        "ClaimMateHeader",
-        parent=styles["Normal"],
-        fontSize=8.5,
-        textColor=colors.white,
-        leading=11,
-    )
-
-    elements = [
-        Paragraph(f"ClaimMate — {title}", title_style),
-        Paragraph(
-            f"{subtitle} · Generated {datetime.now().strftime('%d %b %Y %H:%M')}",
-            sub_style,
-        ),
-    ]
-
-    table_data = [[Paragraph(f"<b>{h}</b>", header_style) for h in headers]]
-    for row in rows:
-        table_data.append([Paragraph(str(col), cell_style) for col in row])
-
-    if len(table_data) == 1:
-        table_data.append(
-            [Paragraph("No records found for this filter.", cell_style)]
-            + [""] * (len(headers) - 1)
-        )
-
-    table = Table(table_data, repeatRows=1)
-    table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#245943")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#FAF7F2")]),
-                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DDD6C8")),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-                ("LEFTPADDING", (0, 0), (-1, -1), 7),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
-            ]
-        )
-    )
-    elements.append(table)
-    elements.append(Spacer(1, 0.15 * inch))
-    doc.build(elements)
-    return path
+    return render_tabular_pdf(path, title, subtitle, headers, rows)
 
 
 def export_warranty_report(user, fmt: str = "csv") -> str:
