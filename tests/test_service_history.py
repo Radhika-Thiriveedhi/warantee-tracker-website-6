@@ -3,30 +3,16 @@
 from datetime import date
 from extensions import db
 from app.models.claim import Claim
-from app.models.product_category import ProductCategory
-from app.models.service_provider import ServiceProvider
 from app.models.service_record import ServiceRecord
-from app.models.user import User
 from app.services.claim_service import submit_claim
-from app.services.product_service import register_product_with_warranty
-from tests.conftest import login_as
+from tests.conftest import get_seed_actors, login_as, make_registered_product
 
 
 def test_add_service_record_resolves_claim(client, app):
     with app.app_context():
-        customer = User.query.filter_by(email="customer@test.com").first()
-        cat = ProductCategory.query.first()
-        sp = ServiceProvider.query.first()
-        prod = register_product_with_warranty(
-            customer=customer,
-            category_id=cat.id,
-            product_name="ThinkBook 16",
-            brand="Lenovo",
-            model_number="TB16",
-            serial_number="LEN-SRV-02",
-            purchase_date=date.today(),
-            warranty_duration_months=12,
-        )
+        actors = get_seed_actors()
+        customer, sp = actors["customer"], actors["provider"]
+        prod = make_registered_product(customer, actors["category"].id, brand="Lenovo", product_name="ThinkBook 16", serial="LEN-SRV-02", months=12)
         claim = submit_claim(
             customer=customer,
             registered_product=prod,
