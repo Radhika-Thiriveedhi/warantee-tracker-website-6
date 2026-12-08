@@ -16,7 +16,7 @@
           <tr>
             <td>
               <a href="{{ url_for('providers.provider_details', provider_id=sp.id) }}" class="fw-semibold">{{ sp.company_name }}</a>
-              <div class="small text-muted mono">{{ sp.license_number or 'No license listed' }}</div>
+              <div class="small text-muted mono">{{ sp.certification_number or 'Unaccredited' }}</div>
             </td>
             <td class="small">{{ sp.contact_person }}<br><span class="text-muted">{{ sp.email }}</span></td>
             <td class="small">{{ sp.specialization }}</td>

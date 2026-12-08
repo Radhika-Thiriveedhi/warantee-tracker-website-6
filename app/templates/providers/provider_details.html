@@ -32,7 +32,7 @@
       <div class="d-flex justify-content-between py-2 border-bottom small"><span>Customer Rating</span><strong>{{ provider.rating }} / 5.0</strong></div>
       <div class="d-flex justify-content-between py-2 border-bottom small"><span>Avg Turnaround</span><strong>{{ provider.turnaround_days }} business days</strong></div>
       <div class="d-flex justify-content-between py-2 border-bottom small"><span>Claims Resolved</span><strong>{{ completed_count }}</strong></div>
-      <div class="d-flex justify-content-between py-2 small"><span>Certification #</span><span class="mono">{{ provider.license_number or 'Verified' }}</span></div>
+      <div class="d-flex justify-content-between py-2 small"><span>Certification #</span><span class="mono">{{ provider.certification_number or 'Verified' }}</span></div>
     </div>
   </div>
 </div>

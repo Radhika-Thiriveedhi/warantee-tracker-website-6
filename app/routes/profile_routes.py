@@ -73,7 +73,7 @@ def edit_profile():
             sp.service_city = (form.service_city.data or "").strip()
             sp.service_state = (form.service_state.data or "").strip()
             sp.address = (form.address.data or "").strip()
-            sp.license_number = (form.license_number.data or "").strip()
+            sp.certification_number = (form.certification_number.data or "").strip()
             sp.turnaround_days = form.turnaround_days.data or 5
             sp.is_available = bool(form.is_available.data)
             sp.bio = (form.bio.data or "").strip()
@@ -111,7 +111,7 @@ def edit_profile():
             form.service_city.data = sp.service_city
             form.service_state.data = sp.service_state
             form.address.data = sp.address
-            form.license_number.data = sp.license_number
+            form.certification_number.data = sp.certification_number
             form.turnaround_days.data = sp.turnaround_days
             form.is_available.data = sp.is_available
             form.bio.data = sp.bio
