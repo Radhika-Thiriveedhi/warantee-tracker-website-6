@@ -1,0 +1,1 @@
+# ClaimMate System Architecture
