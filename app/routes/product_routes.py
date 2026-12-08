@@ -35,9 +35,28 @@ from app.utils.constants import (
     WARRANTY_STATUS_EXPIRING,
 )
 from app.utils.file_handler import resolve_upload_path
-from app.utils.permissions import can_edit_product, can_view_product
+from app.utils.permissions import get_product_or_404
 
 product_bp = Blueprint("products", __name__, url_prefix="/products")
+
+
+def _extract_product_payload(form) -> dict:
+    """Collect shared core product fields from WTForms product submissions."""
+    return {
+        "category_id": form.category_id.data,
+        "product_name": form.product_name.data,
+        "brand": form.brand.data,
+        "model_number": form.model_number.data,
+        "serial_number": form.serial_number.data,
+        "purchase_date": form.purchase_date.data,
+        "purchase_price": form.purchase_price.data or 0.0,
+        "seller_name": form.seller_name.data or "",
+        "seller_location": form.seller_location.data or "",
+        "invoice_number": form.invoice_number.data or "",
+        "condition": form.condition.data or "New",
+        "notes": form.notes.data or "",
+        "product_image_file": form.product_image.data,
+    }
 
 
 def _populate_product_form_choices(form, include_catalog: bool = False):
@@ -102,25 +121,13 @@ def register_product():
         try:
             product = register_product_with_warranty(
                 customer=current_user,
-                category_id=form.category_id.data,
-                product_name=form.product_name.data,
-                brand=form.brand.data,
-                model_number=form.model_number.data,
-                serial_number=form.serial_number.data,
-                purchase_date=form.purchase_date.data,
-                purchase_price=form.purchase_price.data or 0.0,
-                seller_name=form.seller_name.data or "",
-                seller_location=form.seller_location.data or "",
-                invoice_number=form.invoice_number.data or "",
-                condition=form.condition.data or "New",
-                notes=form.notes.data or "",
                 catalog_product_id=form.catalog_product_id.data,
                 warranty_type=form.warranty_type.data,
                 warranty_provider=form.warranty_provider.data,
                 warranty_duration_months=form.warranty_duration_months.data,
                 warranty_policy_number=form.warranty_policy_number.data or "",
                 invoice_file=form.invoice_file.data,
-                product_image_file=form.product_image.data,
+                **_extract_product_payload(form),
             )
             flash(
                 f"'{product.brand} {product.product_name}' registered and warranty activated.",
@@ -136,45 +143,21 @@ def register_product():
 @product_bp.route("/<int:product_id>")
 @login_required
 def product_details(product_id: int):
-    product = db.session.get(RegisteredProduct, product_id)
-    if not product:
-        abort(404)
-    if not can_view_product(current_user, product):
-        abort(403)
+    product = get_product_or_404(product_id, current_user)
     return render_template("products/product_details.html", product=product)
 
 
 @product_bp.route("/<int:product_id>/edit", methods=["GET", "POST"])
 @login_required
 def edit_product(product_id: int):
-    product = db.session.get(RegisteredProduct, product_id)
-    if not product:
-        abort(404)
-    if not can_edit_product(current_user, product):
-        abort(403)
+    product = get_product_or_404(product_id, current_user, require_edit=True)
 
     form = EditProductForm()
     _populate_product_form_choices(form, include_catalog=False)
 
     if form.validate_on_submit():
         try:
-            update_registered_product(
-                product=product,
-                actor=current_user,
-                category_id=form.category_id.data,
-                product_name=form.product_name.data,
-                brand=form.brand.data,
-                model_number=form.model_number.data,
-                serial_number=form.serial_number.data,
-                purchase_date=form.purchase_date.data,
-                purchase_price=form.purchase_price.data or 0.0,
-                seller_name=form.seller_name.data or "",
-                seller_location=form.seller_location.data or "",
-                invoice_number=form.invoice_number.data or "",
-                condition=form.condition.data or "New",
-                notes=form.notes.data or "",
-                product_image_file=form.product_image.data,
-            )
+            update_registered_product(product=product, actor=current_user, **_extract_product_payload(form))
             flash("Product details updated.", "success")
             return redirect(url_for("products.product_details", product_id=product.id))
         except ValueError as exc:
@@ -200,11 +183,7 @@ def edit_product(product_id: int):
 @product_bp.route("/<int:product_id>/delete", methods=["GET", "POST"])
 @login_required
 def delete_product(product_id: int):
-    product = db.session.get(RegisteredProduct, product_id)
-    if not product:
-        abort(404)
-    if not can_edit_product(current_user, product):
-        abort(403)
+    product = get_product_or_404(product_id, current_user, require_edit=True)
 
     if request.method == "POST":
         label = f"{product.brand} {product.product_name}"
@@ -218,11 +197,7 @@ def delete_product(product_id: int):
 @product_bp.route("/<int:product_id>/image")
 @login_required
 def product_image(product_id: int):
-    product = db.session.get(RegisteredProduct, product_id)
-    if not product:
-        abort(404)
-    if not can_view_product(current_user, product):
-        abort(403)
+    product = get_product_or_404(product_id, current_user)
     if not product.product_image:
         abort(404)
     resolved = resolve_upload_path(product.product_image)
