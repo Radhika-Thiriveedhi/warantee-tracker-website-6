@@ -12,6 +12,22 @@ from app.utils.date_helpers import format_date_human
 from app.utils.file_handler import delete_uploaded_file, save_uploaded_file
 
 
+def _populate_product_attributes(product: RegisteredProduct, attrs: dict) -> None:
+    """Assign normalized metadata fields onto a RegisteredProduct model instance."""
+    product.category_id = attrs["category_id"]
+    product.product_name = attrs["product_name"].strip()
+    product.brand = attrs["brand"].strip()
+    product.model_number = attrs["model_number"].strip()
+    product.serial_number = attrs["serial_number"].strip()
+    product.purchase_date = attrs["purchase_date"]
+    product.purchase_price = float(attrs.get("purchase_price") or 0.0)
+    product.seller_name = (attrs.get("seller_name") or "").strip()
+    product.seller_location = (attrs.get("seller_location") or "").strip()
+    product.invoice_number = (attrs.get("invoice_number") or "").strip()
+    product.condition = attrs.get("condition") or "New"
+    product.notes = (attrs.get("notes") or "").strip()
+
+
 def register_product_with_warranty(
     customer,
     category_id: int,
@@ -47,20 +63,14 @@ def register_product_with_warranty(
     product = RegisteredProduct(
         customer_id=customer.id,
         product_id=catalog_product_id if catalog_product_id and catalog_product_id > 0 else None,
-        category_id=category_id,
-        product_name=product_name.strip(),
-        brand=brand.strip(),
-        model_number=model_number.strip(),
-        serial_number=serial_number.strip(),
-        purchase_date=purchase_date,
-        purchase_price=float(purchase_price or 0.0),
-        seller_name=(seller_name or "").strip(),
-        seller_location=(seller_location or "").strip(),
-        invoice_number=(invoice_number or "").strip(),
-        condition=condition or "New",
         product_image=image_rel_path,
-        notes=(notes or "").strip(),
     )
+    _populate_product_attributes(product, {
+        "category_id": category_id, "product_name": product_name, "brand": brand,
+        "model_number": model_number, "serial_number": serial_number, "purchase_date": purchase_date,
+        "purchase_price": purchase_price, "seller_name": seller_name, "seller_location": seller_location,
+        "invoice_number": invoice_number, "condition": condition, "notes": notes,
+    })
     db.session.add(product)
     db.session.flush()
 
@@ -127,18 +137,12 @@ def update_registered_product(
     product_image_file=None,
 ) -> RegisteredProduct:
     """Update product fields and optionally replace product image."""
-    product.category_id = category_id
-    product.product_name = product_name.strip()
-    product.brand = brand.strip()
-    product.model_number = model_number.strip()
-    product.serial_number = serial_number.strip()
-    product.purchase_date = purchase_date
-    product.purchase_price = float(purchase_price or 0.0)
-    product.seller_name = (seller_name or "").strip()
-    product.seller_location = (seller_location or "").strip()
-    product.invoice_number = (invoice_number or "").strip()
-    product.condition = condition or "New"
-    product.notes = (notes or "").strip()
+    _populate_product_attributes(product, {
+        "category_id": category_id, "product_name": product_name, "brand": brand,
+        "model_number": model_number, "serial_number": serial_number, "purchase_date": purchase_date,
+        "purchase_price": purchase_price, "seller_name": seller_name, "seller_location": seller_location,
+        "invoice_number": invoice_number, "condition": condition, "notes": notes,
+    })
 
     if product_image_file and getattr(product_image_file, "filename", ""):
         if product.product_image:
