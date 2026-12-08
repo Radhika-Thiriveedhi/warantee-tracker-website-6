@@ -19,7 +19,7 @@ from app.services.warranty_service import (
 )
 from app.utils.date_helpers import calculate_expiry_date, format_date_human
 from app.utils.sla import calculate_warranty_health_score
-from app.utils.permissions import can_edit_product, can_view_product, get_accessible_products_for_user
+from app.utils.permissions import can_edit_product, can_view_product, get_accessible_products_for_user, get_product_or_404
 
 warranty_bp = Blueprint("warranties", __name__, url_prefix="/warranties")
 
@@ -69,6 +69,8 @@ def warranty_details(warranty_id: int):
 @warranty_bp.route("/extend/<int:product_id>", methods=["GET", "POST"])
 @login_required
 def add_or_extend(product_id: int | None = None):
+    if product_id is not None:
+        get_product_or_404(product_id, current_user, require_edit=True)
     form = WarrantyForm()
     products = get_accessible_products_for_user(current_user)
     if not products:
