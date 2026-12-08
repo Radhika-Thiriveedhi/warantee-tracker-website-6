@@ -20,6 +20,27 @@ def _utc_now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+def _claim_detail_link(claim_id: int) -> str:
+    """Safely resolve claim detail URL even when invoked outside an HTTP request context."""
+    try:
+        return url_for("claims.claim_details", claim_id=claim_id)
+    except RuntimeError:
+        return ""
+
+
+def _append_claim_history(claim_id: int, old_status: str, new_status: str, changed_by_id: int, notes: str) -> None:
+    """Record an immutable ClaimStatusHistory entry within the active session."""
+    db.session.add(
+        ClaimStatusHistory(
+            claim_id=claim_id,
+            old_status=old_status,
+            new_status=new_status,
+            changed_by_id=changed_by_id,
+            notes=notes,
+        )
+    )
+
+
 def generate_claim_number() -> str:
     """Generate unique readable ticket number like CLM-2026-0007."""
     year = _utc_now().year
