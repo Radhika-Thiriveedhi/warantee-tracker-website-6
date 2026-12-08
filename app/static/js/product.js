@@ -11,21 +11,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const previewBox = document.getElementById("cmRegExpiryPreview");
 
   async function refreshExpiryPreview() {
-    if (!previewBox || !purchaseDateInput || !durationInput) return;
-    const startDate = purchaseDateInput.value;
-    const months = parseInt(durationInput.value || "12", 10);
-    if (!startDate || isNaN(months) || months < 1) return;
-
-    try {
-      const res = await fetch(
-        `/warranties/api/calculate?start_date=${encodeURIComponent(startDate)}&months=${months}`
-      );
-      if (!res.ok) return;
-      const data = await res.json();
-      previewBox.textContent = `Coverage ends ${data.expiry_human} (${data.days_remaining >= 0 ? data.days_remaining + " days from today" : "expired"})`;
-    } catch (err) {
-      // Ignore transient network errors
-    }
+    if (!previewBox || !purchaseDateInput || !durationInput || !window.ClaimMateCalculateExpiry) return;
+    const data = await window.ClaimMateCalculateExpiry(purchaseDateInput.value, durationInput.value);
+    if (!data) return;
+    const tail = data.days_remaining >= 0 ? `${data.days_remaining} days from today` : "expired";
+    previewBox.textContent = `Coverage ends ${data.expiry_human} (${tail})`;
   }
 
   if (catalogSelect) {
@@ -40,12 +30,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if (nameInput && item.name) nameInput.value = item.name;
         if (brandInput && item.brand) brandInput.value = item.brand;
         if (modelInput && item.model_number) modelInput.value = item.model_number;
-        if (durationInput && item.default_warranty_months) {
-          durationInput.value = item.default_warranty_months;
-        }
+        if (durationInput && item.default_warranty_months) durationInput.value = item.default_warranty_months;
         refreshExpiryPreview();
       } catch (err) {
-        // Ignore errors
+        // Ignore transient network errors
       }
     });
   }

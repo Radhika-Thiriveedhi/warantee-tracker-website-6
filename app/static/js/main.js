@@ -56,3 +56,17 @@ document.addEventListener("DOMContentLoaded", () => {
       .catch(() => {});
   }
 });
+
+/** Shared warranty expiration preview helper calling /warranties/api/calculate cleanly. */
+window.ClaimMateCalculateExpiry = async function (startDate, months) {
+  const m = parseInt(months || "12", 10);
+  if (!startDate || isNaN(m) || m < 1) return null;
+  try {
+    const res = await fetch(
+      `/warranties/api/calculate?start_date=${encodeURIComponent(startDate)}&months=${m}`
+    );
+    return res.ok ? await res.json() : null;
+  } catch (err) {
+    return null;
+  }
+};
