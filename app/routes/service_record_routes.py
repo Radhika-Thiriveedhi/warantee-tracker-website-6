@@ -1,7 +1,7 @@
 """Service and repair history log routes."""
 
 from datetime import date
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -121,3 +121,26 @@ def add_record():
         return redirect(url_for("service_history.history_list"))
 
     return render_template("service_history/add_service_record.html", form=form)
+
+
+@service_record_bp.route("/api/list")
+@login_required
+def api_list_records():
+    """Return JSON list of repair records scoped strictly to caller role."""
+    q = ServiceRecord.query.join(RegisteredProduct)
+    if current_user.is_customer:
+        q = q.filter(RegisteredProduct.customer_id == current_user.id)
+    elif current_user.is_provider and current_user.service_provider:
+        q = q.filter(ServiceRecord.service_provider_id == current_user.service_provider.id)
+    rows = q.order_by(ServiceRecord.service_date.desc()).all()
+    return jsonify([
+        {
+            "id": r.id,
+            "product": r.registered_product.product_name,
+            "service_type": r.service_type,
+            "service_date": r.service_date.isoformat(),
+            "total_cost": r.total_cost,
+            "covered_by_warranty": r.covered_by_warranty,
+        }
+        for r in rows
+    ])
