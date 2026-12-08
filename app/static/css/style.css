@@ -441,3 +441,24 @@ a:hover {
   background-color: var(--cm-sage);
   border-color: var(--cm-sage);
 }
+
+/* Keyboard focus visibility and reduced motion accessibility */
+:focus-visible {
+  outline: 2px solid var(--cm-sage);
+  outline-offset: 2px;
+}
+
+.cm-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--cm-sage);
+  color: #FFFFFF;
+  padding: 0.4rem 0.75rem;
+  z-index: 2000;
+}
+
+.cm-skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
