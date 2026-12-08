@@ -18,6 +18,7 @@ from app.services.warranty_service import (
     get_warranties_for_user,
 )
 from app.utils.date_helpers import calculate_expiry_date, format_date_human
+from app.utils.sla import calculate_warranty_health_score
 from app.utils.permissions import can_edit_product, can_view_product, get_accessible_products_for_user
 
 warranty_bp = Blueprint("warranties", __name__, url_prefix="/warranties")
@@ -172,3 +173,37 @@ def api_calculate_expiry():
         )
     except Exception:
         return jsonify({"error": "Invalid date or duration"}), 400
+
+
+@warranty_bp.route("/api/list")
+@login_required
+def api_list_warranties():
+    """Return JSON summary of accessible warranties sorted by upcoming expiry."""
+    warranties = get_warranties_for_user(current_user)
+    return jsonify([
+        {
+            "id": w.id,
+            "warranty_type": w.warranty_type,
+            "provider_name": w.provider_name,
+            "expiry_date": w.expiry_date.isoformat(),
+            "days_remaining": w.days_remaining(),
+            "status": w.computed_status(),
+        }
+        for w in warranties
+    ])
+
+
+@warranty_bp.route("/api/health-score")
+@login_required
+def api_health_score():
+    """Compute portfolio warranty readiness score for the signed-in user."""
+    buckets = categorize_warranties(get_warranties_for_user(current_user))
+    active = len(buckets.get("Active", []))
+    expiring = len(buckets.get("Expiring Soon", []))
+    expired = len(buckets.get("Expired", []))
+    return jsonify({
+        "active": active,
+        "expiring_soon": expiring,
+        "expired": expired,
+        "health_score": calculate_warranty_health_score(active, expiring, expired),
+    })
