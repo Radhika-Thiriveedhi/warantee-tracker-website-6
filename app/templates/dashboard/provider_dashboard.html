@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Service Provider Desk — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">{{ provider.company_name if provider else current_user.full_name }}</h2>
+    <p class="text-muted small mb-0">
+      {{ provider.specialization if provider else 'Authorized Repair Partner' }}
+      {% if provider and provider.is_verified %}
+        · <span class="cm-badge badge-sage-soft ms-1"><i class="bi bi-patch-check-fill"></i> Verified Center</span>
+      {% else %}
+        · <span class="cm-badge badge-ochre ms-1">Verification Pending</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('providers.provider_claims') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-inbox me-1"></i> Full Claim Queue
+    </a>
+    <a href="{{ url_for('service_history.add_record') }}" class="btn btn-terracotta btn-sm">
+      <i class="bi bi-journal-plus me-1"></i> Log Service Report
+    </a>
+  </div>
+</div>
+
+<!-- Provider KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Assigned Claims</div>
+        <div class="cm-kpi-value">{{ summary.total_claims }}</div>
+        <div class="cm-kpi-sub">{{ summary.open_claims }} currently open</div>
+      </div>
+      <div class="cm-kpi-icon kpi-sage"><i class="bi bi-clipboard-check"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Awaiting Acceptance</div>
+        <div class="cm-kpi-value">{{ pending_acceptance|length }}</div>
+        <div class="cm-kpi-sub">Respond promptly</div>
+      </div>
+      <div class="cm-kpi-icon kpi-ochre"><i class="bi bi-hourglass-top"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Resolved Claims</div>
+        <div class="cm-kpi-value">{{ summary.resolved_claims }}</div>
+        <div class="cm-kpi-sub">{{ summary.total_services }} service logs filed</div>
+      </div>
+      <div class="cm-kpi-icon kpi-sage"><i class="bi bi-check2-circle"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Warranty Work Logged</div>
+        <div class="cm-kpi-value">{{ summary.warranty_covered_savings|currency }}</div>
+        <div class="cm-kpi-sub">Avg turnaround: {{ provider.turnaround_days if provider else 5 }} days</div>
+      </div>
+      <div class="cm-kpi-icon kpi-terracotta"><i class="bi bi-tools"></i></div>
+    </div>
+  </div>
+</div>
+
+{% if pending_acceptance %}
+<div class="cm-card mb-4" style="border-color: #E2BE84;">
+  <div class="cm-card-header" style="background: var(--cm-ochre-soft);">
+    <h5 class="mb-0 fw-bold">Incoming Claim Requests Requiring Acceptance</h5>
+  </div>
+  <div class="cm-card-body">
+    {% for claim in pending_acceptance %}
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-2 {% if not loop.last %}border-bottom{% endif %}">
+        <div>
+          <span class="mono fw-bold me-2">{{ claim.claim_number }}</span>
+          <strong>{{ claim.registered_product.brand }} {{ claim.registered_product.product_name }}</strong>
+          <div class="small text-muted">{{ claim.issue_title }} · Customer: {{ claim.customer.full_name }}</div>
+        </div>
+        <div class="d-flex gap-2">
+          <form method="POST" action="{{ url_for('providers.respond_claim', claim_id=claim.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="decision" value="accept">
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-lg"></i> Accept</button>
+          </form>
+          <form method="POST" action="{{ url_for('providers.respond_claim', claim_id=claim.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="decision" value="reject">
+            <button type="submit" class="btn btn-outline-stone btn-sm">Decline</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="cm-card">
+      <div class="cm-card-header">
+        <h5 class="mb-0 fw-bold">Repair Pipeline</h5>
+        <a href="{{ url_for('providers.provider_claims') }}" class="small fw-semibold">Manage Queue</a>
+      </div>
+      <div class="table-responsive">
+        <table class="cm-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Product</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for claim in assigned_claims %}
+              <tr>
+                <td class="mono fw-semibold"><a href="{{ url_for('claims.claim_details', claim_id=claim.id) }}">{{ claim.claim_number }}</a></td>
+                <td>
+                  <div class="fw-semibold">{{ claim.registered_product.brand }} {{ claim.registered_product.product_name }}</div>
+                  <div class="small text-muted">{{ claim.issue_title[:45] }}</div>
+                </td>
+                <td><span class="cm-badge badge-stone">{{ claim.priority }}</span></td>
+                <td><span class="cm-badge {{ claim.status_badge_class }}">{{ claim.status }}</span></td>
+                <td>
+                  <a href="{{ url_for('providers.update_claim_status', claim_id=claim.id) }}" class="btn btn-outline-sage btn-sm">Update</a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No claims assigned to your center yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="cm-card h-100">
+      <div class="cm-card-header">
+        <h5 class="mb-0 fw-bold">Claims by Status</h5>
+      </div>
+      <div class="cm-card-body">
+        <div class="cm-chart-box">
+          <canvas id="providerStatusChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const counts = {{ summary.claim_status_counts | tojson }};
+  const labels = Object.keys(counts).filter(k => counts[k] > 0);
+  const vals = labels.map(k => counts[k]);
+  if (labels.length > 0) {
+    ClaimMateCharts.renderDoughnut('providerStatusChart', labels, vals);
+  }
+});
+</script>
+{% endblock %}

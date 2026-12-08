@@ -1,0 +1,81 @@
+/* ==========================================================================
+   ClaimMate — Claim Stepper & Audit Timeline
+   ========================================================================== */
+
+.cm-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.cm-step {
+  position: relative;
+  text-align: center;
+}
+
+.cm-step-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  margin: 0 auto 0.45rem;
+  background-color: var(--cm-stone);
+  border: 2px solid var(--cm-border);
+  color: var(--cm-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cm-step.completed .cm-step-dot {
+  background-color: var(--cm-sage);
+  border-color: var(--cm-sage);
+  color: #FFFFFF;
+}
+
+.cm-step.current .cm-step-dot {
+  background-color: var(--cm-terracotta);
+  border-color: var(--cm-terracotta);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--cm-terracotta-soft);
+}
+
+.cm-step-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cm-muted);
+}
+
+.cm-step.completed .cm-step-label,
+.cm-step.current .cm-step-label {
+  color: var(--cm-ink);
+}
+
+.cm-timeline {
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--cm-border);
+}
+
+.cm-timeline-item {
+  position: relative;
+  padding-bottom: 1.15rem;
+}
+
+.cm-timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.cm-timeline-dot {
+  position: absolute;
+  left: -1.9rem;
+  top: 0.2rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--cm-sage);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 2px var(--cm-sage-soft);
+}

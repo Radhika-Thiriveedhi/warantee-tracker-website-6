@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Register Product — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Register a Purchased Product</h2>
+    <p class="text-muted small mb-0">Add product details, automatically compute warranty expiration, and attach your receipt in one step.</p>
+  </div>
+  <a href="{{ url_for('products.product_list') }}" class="btn btn-outline-stone btn-sm">Cancel</a>
+</div>
+
+<form method="POST" enctype="multipart/form-data" action="{{ url_for('products.register_product') }}">
+  {{ form.hidden_tag() }}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="cm-card p-4 mb-4">
+        <div class="mb-4 pb-3 border-bottom">
+          {{ form.catalog_product_id.label(class="form-label") }}
+          {{ form.catalog_product_id(class="form-select") }}
+          <div class="form-text">Selecting a standard model auto-fills category, brand, model number, and default warranty term.</div>
+        </div>
+
+        <h5 class="fw-bold mb-3">Product & Purchase Information</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            {{ form.category_id.label(class="form-label") }}
+            {{ form.category_id(class="form-select") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.condition.label(class="form-label") }}
+            {{ form.condition(class="form-select") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.product_name.label(class="form-label") }}
+            {{ form.product_name(class="form-control", placeholder="e.g. ThinkPad X1 Carbon Gen 12") }}
+            {% for e in form.product_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.brand.label(class="form-label") }}
+            {{ form.brand(class="form-control", placeholder="e.g. Lenovo") }}
+            {% for e in form.brand.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.model_number.label(class="form-label") }}
+            {{ form.model_number(class="form-control", placeholder="e.g. 21KC0042US") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.serial_number.label(class="form-label") }}
+            {{ form.serial_number(class="form-control mono", placeholder="Serial Number or IMEI") }}
+            {% for e in form.serial_number.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-4">
+            {{ form.purchase_date.label(class="form-label") }}
+            {{ form.purchase_date(class="form-control", type="date") }}
+          </div>
+          <div class="col-md-4">
+            {{ form.purchase_price.label(class="form-label") }}
+            {{ form.purchase_price(class="form-control", placeholder="1299.00") }}
+          </div>
+          <div class="col-md-4">
+            {{ form.invoice_number.label(class="form-label") }}
+            {{ form.invoice_number(class="form-control", placeholder="INV-10421") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.seller_name.label(class="form-label") }}
+            {{ form.seller_name(class="form-control", placeholder="Best Buy / Amazon / Official Store") }}
+          </div>
+          <div class="col-md-6">
+            {{ form.seller_location.label(class="form-label") }}
+            {{ form.seller_location(class="form-control", placeholder="Austin, TX or online URL") }}
+          </div>
+          <div class="col-12">
+            {{ form.notes.label(class="form-label") }}
+            {{ form.notes(class="form-control", rows=2, placeholder="Configuration notes, accessories included, etc.") }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="cm-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Initial Warranty Coverage</h5>
+        <div class="mb-3">
+          {{ form.warranty_type.label(class="form-label") }}
+          {{ form.warranty_type(class="form-select") }}
+        </div>
+        <div class="mb-3">
+          {{ form.warranty_provider.label(class="form-label") }}
+          {{ form.warranty_provider(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.warranty_duration_months.label(class="form-label") }}
+          {{ form.warranty_duration_months(class="form-control", min=1, max=240) }}
+        </div>
+        <div class="mb-3">
+          {{ form.warranty_policy_number.label(class="form-label") }}
+          {{ form.warranty_policy_number(class="form-control", placeholder="Optional policy ID") }}
+        </div>
+        <div class="cm-calc-preview small">
+          <div class="fw-bold" style="color: var(--cm-sage-dark);"><i class="bi bi-calendar-check me-1"></i> Automatic Expiry</div>
+          <div id="cmRegExpiryPreview" class="mt-1">Calculated from purchase date and duration.</div>
+        </div>
+      </div>
+
+      <div class="cm-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Attachments (Optional)</h5>
+        <div class="mb-3">
+          {{ form.invoice_file.label(class="form-label") }}
+          {{ form.invoice_file(class="form-control") }}
+        </div>
+        <div class="mb-3">
+          {{ form.product_image.label(class="form-label") }}
+          {{ form.product_image(class="form-control") }}
+        </div>
+      </div>
+
+      {{ form.submit(class="btn btn-primary w-100 py-2") }}
+    </div>
+  </div>
+</form>
+{% endblock %}

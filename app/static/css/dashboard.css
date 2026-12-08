@@ -1,0 +1,168 @@
+/* ==========================================================================
+   ClaimMate — Dashboard Shell & Metrics Styles
+   Warm Stone Linen Sidebar + Espresso Typography (No Cold Navy/Blue)
+   ========================================================================== */
+
+.cm-app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.cm-sidebar {
+  width: 264px;
+  flex-shrink: 0;
+  background-color: var(--cm-stone);
+  border-right: 1px solid var(--cm-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0.9rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.cm-sidebar-section {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cm-muted);
+  padding: 0.85rem 0.75rem 0.35rem;
+}
+
+.cm-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  padding: 0.58rem 0.8rem;
+  margin-bottom: 0.18rem;
+  border-radius: var(--cm-radius-sm);
+  color: var(--cm-ink-soft);
+  font-weight: 500;
+  font-size: 0.91rem;
+  transition: all 0.15s ease;
+}
+
+.cm-sidebar-link:hover {
+  background-color: #EAE3D6;
+  color: var(--cm-ink);
+}
+
+.cm-sidebar-link.active {
+  background-color: var(--cm-sage);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.cm-sidebar-link.active i {
+  color: #FFFFFF;
+}
+
+.cm-main-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cm-topbar {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--cm-border);
+  padding: 0.78rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.cm-workspace {
+  padding: 1.5rem 1.75rem 2.75rem;
+  flex: 1;
+}
+
+/* KPI Metric Cards */
+.cm-kpi-card {
+  background-color: var(--cm-surface);
+  border: 1px solid var(--cm-border);
+  border-radius: var(--cm-radius-md);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: var(--cm-shadow-xs);
+  height: 100%;
+}
+
+.cm-kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cm-muted);
+  margin-bottom: 0.35rem;
+}
+
+.cm-kpi-value {
+  font-family: var(--cm-font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--cm-ink);
+  line-height: 1.1;
+}
+
+.cm-kpi-sub {
+  font-size: 0.78rem;
+  color: var(--cm-muted);
+  margin-top: 0.32rem;
+}
+
+.cm-kpi-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.18rem;
+  flex-shrink: 0;
+}
+
+.kpi-sage { background-color: var(--cm-sage-soft); color: var(--cm-sage); }
+.kpi-terracotta { background-color: var(--cm-terracotta-soft); color: var(--cm-terracotta); }
+.kpi-ochre { background-color: var(--cm-ochre-soft); color: #9A6011; }
+.kpi-stone { background-color: var(--cm-stone); color: var(--cm-walnut); }
+
+.cm-chart-box {
+  position: relative;
+  height: 250px;
+}
+
+.cm-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+  background-color: var(--cm-stone);
+  border: 1px solid var(--cm-border);
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--cm-ink);
+}
+
+.cm-avatar-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--cm-sage);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+}

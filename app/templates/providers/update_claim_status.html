@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Update Claim {{ claim.claim_number }} — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Process Claim <span class="mono">{{ claim.claim_number }}</span></h2>
+    <p class="text-muted small mb-0">{{ claim.registered_product.brand }} {{ claim.registered_product.product_name }} · {{ claim.issue_title }}</p>
+  </div>
+  <a href="{{ url_for('claims.claim_details', claim_id=claim.id) }}" class="btn btn-outline-stone btn-sm">Back to Claim</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="cm-card p-4">
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">{{ form.provider_decision.label(class="form-label") }}{{ form.provider_decision(class="form-select") }}</div>
+          <div class="col-md-6">{{ form.status.label(class="form-label") }}{{ form.status(class="form-select") }}</div>
+          <div class="col-md-6">{{ form.estimated_cost.label(class="form-label") }}{{ form.estimated_cost(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.covered_amount.label(class="form-label") }}{{ form.covered_amount(class="form-control") }}</div>
+        </div>
+        <div class="mb-3">{{ form.notes.label(class="form-label") }}{{ form.notes(class="form-control", rows=2, placeholder="Explain inspection findings or parts status...") }}</div>
+        <div class="mb-3">{{ form.resolution_summary.label(class="form-label") }}{{ form.resolution_summary(class="form-control", rows=2) }}</div>
+        <div class="mb-4">{{ form.rejection_reason.label(class="form-label") }}{{ form.rejection_reason(class="form-control", rows=2) }}</div>
+        <div class="d-flex gap-2">
+          {{ form.submit(class="btn btn-primary") }}
+          <a href="{{ url_for('service_history.add_record', claim_id=claim.id) }}" class="btn btn-terracotta">Log Service Report Instead</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

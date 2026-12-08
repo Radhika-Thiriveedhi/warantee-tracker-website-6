@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin: Users — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">User Management</h2>
+    <p class="text-muted small mb-0">View registered accounts, adjust roles, or toggle access status.</p>
+  </div>
+</div>
+
+<form method="GET" class="cm-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name or email..."></div>
+    <div class="col-md-4">
+      <select name="role" class="form-select">
+        <option value="">All Roles</option>
+        {% for r in valid_roles %}<option value="{{ r }}" {% if selected_role == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div>
+  </div>
+</form>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td class="fw-semibold">{{ u.full_name }}</td>
+            <td class="small mono">{{ u.email }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.update_user_role', user_id=u.id) }}" class="d-flex gap-1 align-items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="role" class="form-select form-select-sm" style="width:auto;">
+                  {% for r in valid_roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-stone btn-sm">Set</button>
+              </form>
+            </td>
+            <td><span class="cm-badge {{ 'badge-sage-soft' if u.is_active else 'badge-brick' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+            <td class="small text-muted">{{ u.created_at|human_date }}</td>
+            <td>
+              {% if u.id != current_user.id %}
+                <form method="POST" action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm {{ 'btn-outline-stone text-danger' if u.is_active else 'btn-primary' }}">
+                    {{ 'Deactivate' if u.is_active else 'Activate' }}
+                  </button>
+                </form>
+              {% else %}
+                <span class="small text-muted">Current session</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

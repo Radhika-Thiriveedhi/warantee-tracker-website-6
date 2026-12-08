@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Expiring Soon Warranties — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Warranties Expiring Within {{ days }} Days</h2>
+    <p class="text-muted small mb-0">Submit any pending repair issues before coverage ends or add an extended plan.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('warranties.expiring_soon', days=30) }}" class="btn btn-sm {{ 'btn-primary' if days == 30 else 'btn-outline-stone' }}">30 Days</a>
+    <a href="{{ url_for('warranties.expiring_soon', days=60) }}" class="btn btn-sm {{ 'btn-primary' if days == 60 else 'btn-outline-stone' }}">60 Days</a>
+    <a href="{{ url_for('warranties.expiring_soon', days=90) }}" class="btn btn-sm {{ 'btn-primary' if days == 90 else 'btn-outline-stone' }}">90 Days</a>
+    <form method="POST" action="{{ url_for('warranties.run_reminders') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-terracotta btn-sm"><i class="bi bi-bell me-1"></i> Dispatch Alerts</button>
+    </form>
+  </div>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Product</th><th>Provider</th><th>Expires</th><th>Days Left</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for w in warranties %}
+          <tr>
+            <td><a href="{{ url_for('products.product_details', product_id=w.registered_product_id) }}" class="fw-semibold">{{ w.registered_product.brand }} {{ w.registered_product.product_name }}</a></td>
+            <td>{{ w.provider_name }}</td>
+            <td>{{ w.expiry_date|human_date }}</td>
+            <td><span class="cm-badge badge-ochre">{{ w.days_remaining()|days_label }}</span></td>
+            <td class="d-flex gap-2">
+              <a href="{{ url_for('claims.submit_claim', product_id=w.registered_product_id) }}" class="btn btn-terracotta btn-sm">Claim Now</a>
+              <a href="{{ url_for('warranties.add_or_extend', product_id=w.registered_product_id) }}" class="btn btn-outline-sage btn-sm">Extend</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No warranties expiring within the next {{ days }} days.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

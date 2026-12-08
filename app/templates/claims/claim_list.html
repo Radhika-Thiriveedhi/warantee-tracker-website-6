@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Claims Tracker — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Warranty & Repair Claims</h2>
+    <p class="text-muted small mb-0">Track repair progress from submission through provider inspection and resolution.</p>
+  </div>
+  {% if not current_user.is_provider %}
+    <a href="{{ url_for('claims.submit_claim') }}" class="btn btn-terracotta"><i class="bi bi-tools me-1"></i> Submit New Claim</a>
+  {% endif %}
+</div>
+
+<form method="GET" class="cm-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search ticket #, issue, product, or serial..."></div>
+    <div class="col-md-4">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for st in statuses %}<option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">Filter</button></div>
+  </div>
+</form>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Product</th>
+          <th>Type</th>
+          <th>Issue</th>
+          <th>Provider</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Filed</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in claims %}
+          <tr>
+            <td class="mono fw-bold"><a href="{{ url_for('claims.claim_details', claim_id=c.id) }}">{{ c.claim_number }}</a></td>
+            <td>
+              <div class="fw-semibold">{{ c.registered_product.brand }} {{ c.registered_product.product_name }}</div>
+              <div class="small mono text-muted">{{ c.registered_product.serial_number }}</div>
+            </td>
+            <td>{{ c.claim_type }}</td>
+            <td>{{ c.issue_title }}</td>
+            <td class="small">{{ c.assigned_provider.company_name if c.assigned_provider else 'Pending assignment' }}</td>
+            <td><span class="cm-badge badge-stone">{{ c.priority }}</span></td>
+            <td><span class="cm-badge {{ c.status_badge_class }}">{{ c.status }}</span></td>
+            <td class="small text-muted">{{ c.submitted_at|human_date }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No claims matched your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

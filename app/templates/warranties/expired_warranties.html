@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Expired Warranties — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Expired Warranties</h2>
+    <p class="text-muted small mb-0">Products whose coverage window has ended — add an aftermarket or extended warranty plan anytime.</p>
+  </div>
+  <a href="{{ url_for('warranties.warranty_list') }}" class="btn btn-outline-stone btn-sm">All Warranties</a>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Product</th><th>Plan</th><th>Expired On</th><th>Overdue</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for w in warranties %}
+          <tr>
+            <td><a href="{{ url_for('products.product_details', product_id=w.registered_product_id) }}" class="fw-semibold">{{ w.registered_product.brand }} {{ w.registered_product.product_name }}</a></td>
+            <td>{{ w.provider_name }} ({{ w.warranty_type }})</td>
+            <td>{{ w.expiry_date|human_date }}</td>
+            <td><span class="cm-badge badge-brick">{{ w.days_remaining()|days_label }}</span></td>
+            <td><a href="{{ url_for('warranties.add_or_extend', product_id=w.registered_product_id) }}" class="btn btn-outline-sage btn-sm">Add Extended Plan</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No expired warranties!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

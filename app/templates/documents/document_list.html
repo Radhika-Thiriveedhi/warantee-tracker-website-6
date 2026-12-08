@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Invoices & Document Vault — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Invoices & Warranty Vault</h2>
+    <p class="text-muted small mb-0">Store purchase receipts, warranty certificates, and diagnostic reports in one searchable vault.</p>
+  </div>
+  <a href="{{ url_for('documents.upload_document') }}" class="btn btn-primary">
+    <i class="bi bi-cloud-arrow-up me-1"></i> Upload Document
+  </a>
+</div>
+
+<form method="GET" class="cm-card p-3 mb-4">
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search title, filename, or product...">
+    </div>
+    <div class="col-md-4">
+      <select name="type" class="form-select">
+        <option value="">All Document Types</option>
+        {% for dt in document_types %}
+          <option value="{{ dt }}" {% if selected_type == dt %}selected{% endif %}>{{ dt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+    </div>
+  </div>
+</form>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Document</th><th>Type</th><th>Linked Product</th><th>Size</th><th>Uploaded</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for doc in documents %}
+          <tr>
+            <td>
+              <a href="{{ url_for('documents.document_details', doc_id=doc.id) }}" class="fw-semibold">{{ doc.title }}</a>
+              <div class="small text-muted mono">{{ doc.original_filename }}</div>
+            </td>
+            <td><span class="cm-badge badge-stone">{{ doc.document_type }}</span></td>
+            <td><a href="{{ url_for('products.product_details', product_id=doc.registered_product_id) }}">{{ doc.registered_product.brand }} {{ doc.registered_product.product_name }}</a></td>
+            <td class="small">{{ doc.human_size }}</td>
+            <td class="small text-muted">{{ doc.uploaded_at|human_date }}</td>
+            <td class="d-flex gap-1">
+              <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}" class="btn btn-outline-sage btn-sm" title="Download"><i class="bi bi-download"></i></a>
+              <form method="POST" action="{{ url_for('documents.delete_document', doc_id=doc.id) }}" onsubmit="return confirm('Delete this document?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-stone btn-sm text-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No documents stored yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

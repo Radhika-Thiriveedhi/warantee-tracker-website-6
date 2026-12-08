@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Create Account — ClaimMate{% endblock %}
+
+{% block public_content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="cm-card p-4 p-md-5">
+        <h2 class="mb-1">Create your ClaimMate account</h2>
+        <p class="text-muted small mb-4">Register as a product owner or apply as an authorized service workshop.</p>
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-6">
+              {{ form.full_name.label(class="form-label") }}
+              {{ form.full_name(class="form-control", placeholder="Jordan Rivera") }}
+              {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.phone.label(class="form-label") }}
+              {{ form.phone(class="form-control", placeholder="+1 512-555-0100") }}
+              {% for err in form.phone.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control", placeholder="you@example.com") }}
+              {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              {{ form.role.label(class="form-label") }}
+              {{ form.role(class="form-select", id="regRoleSelect") }}
+            </div>
+
+            <div id="providerExtraFields" class="col-12 d-none">
+              <div class="cm-card-warm p-3">
+                <div class="small fw-bold mb-2" style="color: var(--cm-sage);">Service Workshop Information</div>
+                <div class="row g-2">
+                  <div class="col-12">
+                    {{ form.company_name.label(class="form-label") }}
+                    {{ form.company_name(class="form-control", placeholder="e.g. Oakwood Electronics Repair") }}
+                  </div>
+                  <div class="col-md-7">
+                    {{ form.specialization.label(class="form-label") }}
+                    {{ form.specialization(class="form-control", placeholder="Laptops, Audio, Kitchen Appliances") }}
+                  </div>
+                  <div class="col-md-5">
+                    {{ form.service_city.label(class="form-label") }}
+                    {{ form.service_city(class="form-control", placeholder="Austin") }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              {{ form.password.label(class="form-label") }}
+              {{ form.password(class="form-control", placeholder="Min 6 characters") }}
+              {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.confirm_password.label(class="form-label") }}
+              {{ form.confirm_password(class="form-control", placeholder="Repeat password") }}
+              {% for err in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="mt-4">
+            {{ form.submit(class="btn btn-primary w-100 py-2") }}
+          </div>
+        </form>
+
+        <div class="text-center small text-muted mt-4">
+          Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const roleSel = document.getElementById('regRoleSelect');
+  const box = document.getElementById('providerExtraFields');
+  if (roleSel && box) {
+    const sync = () => box.classList.toggle('d-none', roleSel.value !== 'provider');
+    roleSel.addEventListener('change', sync);
+    sync();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Sign In — ClaimMate{% endblock %}
+
+{% block public_content %}
+<div class="container py-5">
+  <div class="row justify-content-center align-items-start g-4">
+    <div class="col-md-6 col-lg-5">
+      <div class="cm-card p-4 p-md-5">
+        <h2 class="mb-1">Welcome back</h2>
+        <p class="text-muted small mb-4">Sign in to check your warranties, invoices, or repair assignments.</p>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", placeholder="you@example.com") }}
+            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              {{ form.password.label(class="form-label mb-1") }}
+              <a href="{{ url_for('auth.forgot_password') }}" class="small">Forgot password?</a>
+            </div>
+            {{ form.password(class="form-control", placeholder="••••••••") }}
+            {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="form-check mb-4">
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label small") }}
+          </div>
+          {{ form.submit(class="btn btn-primary w-100 py-2") }}
+        </form>
+
+        <div class="text-center small text-muted mt-4">
+          New to ClaimMate? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create an account</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5 col-lg-4">
+      <div class="cm-card-warm p-4">
+        <div class="small fw-bold text-uppercase mb-2" style="color: var(--cm-terracotta-dark); letter-spacing: 0.05em;">
+          Instant Demo Sign-In
+        </div>
+        <p class="small text-muted mb-3">Click any role below to pre-fill credentials and explore that dashboard:</p>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-outline-stone text-start btn-sm py-2" onclick="fillDemoLogin('aarav.mehta@example.com', 'customer123')">
+            <div class="fw-bold">Customer — Aarav Mehta</div>
+            <div class="small text-muted mono">aarav.mehta@example.com</div>
+          </button>
+          <button type="button" class="btn btn-outline-stone text-start btn-sm py-2" onclick="fillDemoLogin('support@apexcareworkshop.com', 'provider123')">
+            <div class="fw-bold">Service Provider — Apex Care</div>
+            <div class="small text-muted mono">support@apexcareworkshop.com</div>
+          </button>
+          <button type="button" class="btn btn-outline-stone text-start btn-sm py-2" onclick="fillDemoLogin('admin@claimmate.app', 'admin123')">
+            <div class="fw-bold">Administrator — Priya Nair</div>
+            <div class="small text-muted mono">admin@claimmate.app</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillDemoLogin(email, pass) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = pass;
+}
+</script>
+{% endblock %}

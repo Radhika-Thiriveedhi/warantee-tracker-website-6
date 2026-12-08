@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Submit Claim — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Submit a Repair or Replacement Claim</h2>
+    <p class="text-muted small mb-0">Select your product, describe what happened, and attach supporting photos if needed.</p>
+  </div>
+  <a href="{{ url_for('claims.claim_list') }}" class="btn btn-outline-stone btn-sm">Back to Claims</a>
+</div>
+
+<script id="cmProductWarrantyMeta" type="application/json">{{ product_warranty_meta | tojson }}</script>
+
+<div class="cm-card p-4" style="max-width: 820px;">
+  <form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      {{ form.registered_product_id.label(class="form-label") }}
+      {{ form.registered_product_id(class="form-select") }}
+    </div>
+
+    <div id="cmClaimWarrantyIndicator" class="cm-alert mb-3 d-none"></div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">{{ form.claim_type.label(class="form-label") }}{{ form.claim_type(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.issue_category.label(class="form-label") }}{{ form.issue_category(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.priority.label(class="form-label") }}{{ form.priority(class="form-select") }}</div>
+    </div>
+
+    <div class="mb-3">
+      {{ form.issue_title.label(class="form-label") }}
+      {{ form.issue_title(class="form-control", placeholder="Brief headline of the symptom (e.g. Left USB-C port stopped charging)") }}
+      {% for e in form.issue_title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.issue_description.label(class="form-label") }}
+      {{ form.issue_description(class="form-control", rows=4, placeholder="Describe when the problem started, troubleshooting tried, and any error codes displayed...") }}
+      {% for e in form.issue_description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-7">{{ form.preferred_provider_id.label(class="form-label") }}{{ form.preferred_provider_id(class="form-select") }}</div>
+      <div class="col-md-5">{{ form.attachment.label(class="form-label") }}{{ form.attachment(class="form-control") }}</div>
+    </div>
+
+    {{ form.submit(class="btn btn-terracotta px-4") }}
+  </form>
+</div>
+{% endblock %}

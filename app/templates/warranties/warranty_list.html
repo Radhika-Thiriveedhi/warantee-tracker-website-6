@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Warranty Tracker — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Warranty Coverage Tracker</h2>
+    <p class="text-muted small mb-0">Monitor active protection windows, upcoming deadlines, and extended coverage plans.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('warranties.expiring_soon') }}" class="btn btn-outline-stone btn-sm">Expiring Soon ({{ buckets['Expiring Soon']|length }})</a>
+    <a href="{{ url_for('warranties.expired_warranties') }}" class="btn btn-outline-stone btn-sm">Expired ({{ buckets['Expired']|length }})</a>
+    {% if not current_user.is_provider %}
+      <a href="{{ url_for('warranties.add_or_extend') }}" class="btn btn-primary btn-sm"><i class="bi bi-shield-plus me-1"></i> Add / Extend Warranty</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Active Plans</div><div class="cm-kpi-value">{{ buckets['Active']|length }}</div></div><div class="cm-kpi-icon kpi-sage"><i class="bi bi-shield-check"></i></div></div></div>
+  <div class="col-md-4"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Expiring Within 30d</div><div class="cm-kpi-value">{{ buckets['Expiring Soon']|length }}</div></div><div class="cm-kpi-icon kpi-ochre"><i class="bi bi-alarm"></i></div></div></div>
+  <div class="col-md-4"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Expired Plans</div><div class="cm-kpi-value">{{ buckets['Expired']|length }}</div></div><div class="cm-kpi-icon kpi-terracotta"><i class="bi bi-shield-x"></i></div></div></div>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Plan & Provider</th>
+          <th>Term</th>
+          <th>Expiry Date</th>
+          <th>Remaining</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in warranties %}
+          {% set days = w.days_remaining() %}
+          {% set st = w.computed_status() %}
+          <tr>
+            <td>
+              <a href="{{ url_for('products.product_details', product_id=w.registered_product_id) }}" class="fw-semibold text-dark">
+                {{ w.registered_product.brand }} {{ w.registered_product.product_name }}
+              </a>
+              <div class="small mono text-muted">{{ w.registered_product.serial_number }}</div>
+            </td>
+            <td>
+              <div class="fw-semibold">{{ w.provider_name }}</div>
+              <div class="small text-muted">{{ w.warranty_type }} {% if w.is_extended %}<span class="cm-badge badge-stone ms-1">Extended</span>{% endif %}</div>
+            </td>
+            <td>{{ w.duration_months }} mo</td>
+            <td>{{ w.expiry_date|human_date }}</td>
+            <td style="min-width: 170px;">
+              <div class="cm-warranty-bar mb-1">
+                <div class="cm-warranty-fill {{ 'fill-brick' if days < 0 else ('fill-ochre' if days <= 30 else 'fill-sage') }}" style="width: {{ w.progress_percent() }}%;"></div>
+              </div>
+              <div class="small text-muted">{{ days|days_label }}</div>
+            </td>
+            <td>
+              <span class="cm-badge {{ 'badge-brick' if st == 'Expired' else ('badge-ochre' if st == 'Expiring Soon' else 'badge-sage-soft') }}">{{ st }}</span>
+            </td>
+            <td>
+              <a href="{{ url_for('warranties.warranty_details', warranty_id=w.id) }}" class="btn btn-outline-stone btn-sm">Details</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No warranty records found yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

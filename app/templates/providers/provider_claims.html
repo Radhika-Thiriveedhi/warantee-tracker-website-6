@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Provider Claim Queue — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Assigned Claim Queue</h2>
+    <p class="text-muted small mb-0">Accept incoming warranty requests, update repair status, and log completed service reports.</p>
+  </div>
+  <a href="{{ url_for('service_history.add_record') }}" class="btn btn-terracotta btn-sm"><i class="bi bi-journal-plus me-1"></i> Log Service Report</a>
+</div>
+
+<ul class="nav nav-pills gap-2 mb-4">
+  <li class="nav-item"><a class="nav-link {{ 'active' if active_tab == 'all' else '' }}" href="{{ url_for('providers.provider_claims', tab='all') }}">All</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if active_tab == 'pending' else '' }}" href="{{ url_for('providers.provider_claims', tab='pending') }}">Pending Acceptance</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if active_tab == 'active' else '' }}" href="{{ url_for('providers.provider_claims', tab='active') }}">Active Repairs</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if active_tab == 'resolved' else '' }}" href="{{ url_for('providers.provider_claims', tab='resolved') }}">Resolved</a></li>
+</ul>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Ticket</th><th>Product</th><th>Customer</th><th>Issue</th><th>Decision</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+          <tr>
+            <td class="mono fw-bold"><a href="{{ url_for('claims.claim_details', claim_id=c.id) }}">{{ c.claim_number }}</a></td>
+            <td>{{ c.registered_product.brand }} {{ c.registered_product.product_name }}</td>
+            <td class="small">{{ c.customer.full_name }}</td>
+            <td class="small">{{ c.issue_title }}</td>
+            <td><span class="cm-badge badge-stone">{{ c.provider_decision }}</span></td>
+            <td><span class="cm-badge {{ c.status_badge_class }}">{{ c.status }}</span></td>
+            <td class="d-flex gap-1">
+              {% if c.provider_decision == 'Pending' and c.is_open %}
+                <form method="POST" action="{{ url_for('providers.respond_claim', claim_id=c.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="decision" value="accept">
+                  <button type="submit" class="btn btn-primary btn-sm">Accept</button>
+                </form>
+              {% endif %}
+              <a href="{{ url_for('providers.update_claim_status', claim_id=c.id) }}" class="btn btn-outline-sage btn-sm">Process</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No claims in this queue view.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

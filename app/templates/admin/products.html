@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin: Products & Catalog — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="mb-0">Categories, Master Catalog & Registered Products</h2>
+  <p class="text-muted small mb-0">Manage standard product templates and review customer-registered devices across the platform.</p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="cm-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Add Product Category</h5>
+      <form method="POST" action="{{ url_for('admin.add_category') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2"><label class="form-label small">Category Name</label><input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Wearables & Fitness" required></div>
+        <div class="row g-2 mb-2">
+          <div class="col-7"><label class="form-label small">Bootstrap Icon</label><input type="text" name="icon" class="form-control form-control-sm" value="bi-smartwatch"></div>
+          <div class="col-5"><label class="form-label small">Default Months</label><input type="number" name="default_warranty_months" class="form-control form-control-sm" value="12" min="1"></div>
+        </div>
+        <div class="mb-3"><label class="form-label small">Description</label><input type="text" name="description" class="form-control form-control-sm"></div>
+        <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+      </form>
+      <hr class="my-3">
+      <div class="d-flex flex-wrap gap-1">
+        {% for c in categories %}<span class="cm-badge badge-stone"><i class="bi {{ c.icon }}"></i> {{ c.name }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="cm-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Add Master Product Model</h5>
+      <form method="POST" action="{{ url_for('admin.add_catalog_product') }}" class="mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2">
+          <div class="col-md-4"><select name="category_id" class="form-select form-select-sm">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+          <div class="col-md-4"><input type="text" name="brand" class="form-control form-control-sm" placeholder="Brand" required></div>
+          <div class="col-md-4"><input type="text" name="model_number" class="form-control form-control-sm" placeholder="Model #" required></div>
+          <div class="col-md-7"><input type="text" name="name" class="form-control form-control-sm" placeholder="Product Name" required></div>
+          <div class="col-md-2"><input type="number" name="default_warranty_months" class="form-control form-control-sm" value="12" min="1"></div>
+          <div class="col-md-3"><button type="submit" class="btn btn-primary btn-sm w-100">Add Model</button></div>
+        </div>
+      </form>
+      <div class="table-responsive" style="max-height:220px;overflow-y:auto;">
+        <table class="cm-table">
+          <thead><tr><th>Brand</th><th>Model</th><th>Term</th></tr></thead>
+          <tbody>
+            {% for cp in catalog_products %}
+              <tr><td class="fw-semibold">{{ cp.brand }}</td><td>{{ cp.name }} <span class="mono small text-muted">({{ cp.model_number }})</span></td><td>{{ cp.default_warranty_months }} mo</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cm-card">
+  <div class="cm-card-header"><h5 class="mb-0 fw-bold">All Customer Registered Products ({{ registered_products|length }})</h5></div>
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Product</th><th>Owner</th><th>Serial</th><th>Purchased</th><th>Warranty</th><th></th></tr></thead>
+      <tbody>
+        {% for p in registered_products %}
+          <tr>
+            <td class="fw-semibold">{{ p.brand }} {{ p.product_name }}</td>
+            <td class="small">{{ p.customer.full_name }}</td>
+            <td class="mono small">{{ p.serial_number }}</td>
+            <td class="small">{{ p.purchase_date|human_date }}</td>
+            <td><span class="cm-badge {{ p.status_badge_class }}">{{ p.warranty_status }}</span></td>
+            <td><a href="{{ url_for('products.product_details', product_id=p.id) }}" class="btn btn-outline-stone btn-sm">Inspect</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

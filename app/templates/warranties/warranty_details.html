@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{% if warranty %}Warranty Details{% else %}Add or Extend Warranty{% endif %} — ClaimMate{% endblock %}
+
+{% block content %}
+{% if form is defined and form %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Add or Extend Warranty Coverage</h2>
+    <p class="text-muted small mb-0">Calculate exact expiration automatically and stack extended protection plans.</p>
+  </div>
+  <a href="{{ url_for('warranties.warranty_list') }}" class="btn btn-outline-stone btn-sm">Back to Warranties</a>
+</div>
+
+<div class="cm-card p-4" style="max-width: 780px;">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-12">{{ form.registered_product_id.label(class="form-label") }}{{ form.registered_product_id(class="form-select") }}</div>
+      <div class="col-md-6">{{ form.warranty_type.label(class="form-label") }}{{ form.warranty_type(class="form-select") }}</div>
+      <div class="col-md-6">{{ form.provider_name.label(class="form-label") }}{{ form.provider_name(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.start_date.label(class="form-label") }}{{ form.start_date(class="form-control", type="date") }}</div>
+      <div class="col-md-4">{{ form.duration_months.label(class="form-label") }}{{ form.duration_months(class="form-control", min=1, max=240) }}</div>
+      <div class="col-md-4">{{ form.deductible_amount.label(class="form-label") }}{{ form.deductible_amount(class="form-control") }}</div>
+      <div class="col-md-6">{{ form.policy_number.label(class="form-label") }}{{ form.policy_number(class="form-control") }}</div>
+      <div class="col-md-6 d-flex align-items-end pb-2">
+        <div class="form-check">{{ form.is_extended(class="form-check-input") }}{{ form.is_extended.label(class="form-check-label") }}</div>
+      </div>
+      <div class="col-12">
+        <div id="cmWarrantyCalcOutput" class="cm-calc-preview small">Calculated expiry appears here.</div>
+      </div>
+      <div class="col-12">{{ form.coverage_details.label(class="form-label") }}{{ form.coverage_details(class="form-control", rows=3) }}</div>
+      <div class="col-12">{{ form.notes.label(class="form-label") }}{{ form.notes(class="form-control", rows=2) }}</div>
+    </div>
+    <div class="mt-4">{{ form.submit(class="btn btn-primary") }}</div>
+  </form>
+</div>
+
+{% else %}
+{% set days = warranty.days_remaining() %}
+{% set st = warranty.computed_status() %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <div class="small text-muted"><a href="{{ url_for('warranties.warranty_list') }}">Warranties</a> / Certificate #{{ warranty.id }}</div>
+    <h2 class="mb-0">{{ warranty.provider_name }}</h2>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('warranties.add_or_extend', product_id=warranty.registered_product_id) }}" class="btn btn-outline-sage btn-sm"><i class="bi bi-shield-plus me-1"></i> Extend Coverage</a>
+    <a href="{{ url_for('claims.submit_claim', product_id=warranty.registered_product_id) }}" class="btn btn-terracotta btn-sm"><i class="bi bi-tools me-1"></i> Submit Claim</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="cm-badge {{ 'badge-brick' if st == 'Expired' else ('badge-ochre' if st == 'Expiring Soon' else 'badge-sage') }}">{{ st }}</span>
+        <span class="small fw-semibold">{{ days|days_label }}</span>
+      </div>
+      <div class="cm-warranty-bar mb-4">
+        <div class="cm-warranty-fill {{ 'fill-brick' if days < 0 else ('fill-ochre' if days <= 30 else 'fill-sage') }}" style="width: {{ warranty.progress_percent() }}%;"></div>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-sm-6"><div class="text-muted">Product</div><div class="fw-semibold"><a href="{{ url_for('products.product_details', product_id=warranty.registered_product_id) }}">{{ warranty.registered_product.brand }} {{ warranty.registered_product.product_name }}</a></div></div>
+        <div class="col-sm-6"><div class="text-muted">Serial Number</div><div class="mono fw-semibold">{{ warranty.registered_product.serial_number }}</div></div>
+        <div class="col-sm-4"><div class="text-muted">Start Date</div><div class="fw-semibold">{{ warranty.start_date|human_date }}</div></div>
+        <div class="col-sm-4"><div class="text-muted">Duration</div><div class="fw-semibold">{{ warranty.duration_months }} months</div></div>
+        <div class="col-sm-4"><div class="text-muted">Expiry Date</div><div class="fw-semibold">{{ warranty.expiry_date|human_date }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Warranty Type</div><div class="fw-semibold">{{ warranty.warranty_type }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Policy #</div><div class="mono fw-semibold">{{ warranty.policy_number or '—' }}</div></div>
+      </div>
+      <hr class="my-3">
+      <h6 class="fw-bold">Coverage Terms</h6>
+      <p class="small text-muted mb-0">{{ warranty.coverage_details }}</p>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

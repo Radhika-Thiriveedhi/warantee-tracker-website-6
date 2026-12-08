@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Analytics & Reports — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Reports & Analytics</h2>
+    <p class="text-muted small mb-0">Live metrics across products, warranties, claims, and repair savings — exportable to CSV and PDF.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('reports.warranty_report') }}" class="btn btn-outline-stone btn-sm">Warranty Report</a>
+    <a href="{{ url_for('reports.claim_report') }}" class="btn btn-outline-stone btn-sm">Claim Report</a>
+    <a href="{{ url_for('reports.service_report') }}" class="btn btn-outline-stone btn-sm">Service Report</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Registered Products</div><div class="cm-kpi-value">{{ summary.total_products }}</div><div class="cm-kpi-sub">{{ summary.total_asset_value|currency }} total value</div></div><div class="cm-kpi-icon kpi-sage"><i class="bi bi-box"></i></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Active Warranties</div><div class="cm-kpi-value">{{ summary.active_warranties }}</div><div class="cm-kpi-sub">{{ summary.expiring_warranties }} expiring soon</div></div><div class="cm-kpi-icon kpi-ochre"><i class="bi bi-shield-check"></i></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Claims Filed</div><div class="cm-kpi-value">{{ summary.total_claims }}</div><div class="cm-kpi-sub">{{ summary.resolved_claims }} resolved</div></div><div class="cm-kpi-icon kpi-terracotta"><i class="bi bi-clipboard2-data"></i></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="cm-kpi-card"><div><div class="cm-kpi-label">Warranty Savings</div><div class="cm-kpi-value">{{ summary.warranty_covered_savings|currency }}</div><div class="cm-kpi-sub">Across {{ summary.total_services }} services</div></div><div class="cm-kpi-icon kpi-stone"><i class="bi bi-piggy-bank"></i></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="cm-card h-100">
+      <div class="cm-card-header"><h6 class="mb-0 fw-bold">Warranty Status Breakdown</h6></div>
+      <div class="cm-card-body"><div class="cm-chart-box"><canvas id="repWarrantyChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="cm-card h-100">
+      <div class="cm-card-header"><h6 class="mb-0 fw-bold">Claims by Status</h6></div>
+      <div class="cm-card-body"><div class="cm-chart-box"><canvas id="repClaimsChart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="cm-card h-100">
+      <div class="cm-card-header"><h6 class="mb-0 fw-bold">Repair vs Replacement</h6></div>
+      <div class="cm-card-body"><div class="cm-chart-box"><canvas id="repTypeChart"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="cm-card p-4">
+  <h5 class="fw-bold mb-3">One-Click Export Center</h5>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="p-3 border rounded bg-light-subtle">
+        <div class="fw-bold mb-1">Warranty Portfolio</div>
+        <p class="small text-muted mb-3">All active, expiring, and expired coverage timelines.</p>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('reports.export_report', report_type='warranties', fmt='csv') }}" class="btn btn-outline-sage btn-sm">Download CSV</a>
+          <a href="{{ url_for('reports.export_report', report_type='warranties', fmt='pdf') }}" class="btn btn-primary btn-sm">Export PDF</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3 border rounded bg-light-subtle">
+        <div class="fw-bold mb-1">Claims & Resolution Log</div>
+        <p class="small text-muted mb-3">All submitted claims, provider assignments, and costs.</p>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('reports.export_report', report_type='claims', fmt='csv') }}" class="btn btn-outline-sage btn-sm">Download CSV</a>
+          <a href="{{ url_for('reports.export_report', report_type='claims', fmt='pdf') }}" class="btn btn-primary btn-sm">Export PDF</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="p-3 border rounded bg-light-subtle">
+        <div class="fw-bold mb-1">Service & Repair Audit</div>
+        <p class="small text-muted mb-3">Technician diagnostics, parts replaced, and warranty savings.</p>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('reports.export_report', report_type='services', fmt='csv') }}" class="btn btn-outline-sage btn-sm">Download CSV</a>
+          <a href="{{ url_for('reports.export_report', report_type='services', fmt='pdf') }}" class="btn btn-primary btn-sm">Export PDF</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  ClaimMateCharts.renderDoughnut(
+    'repWarrantyChart',
+    ['Active', 'Expiring Soon', 'Expired'],
+    [{{ summary.active_warranties }}, {{ summary.expiring_warranties }}, {{ summary.expired_warranties }}],
+    ['#245943', '#C98223', '#B84032']
+  );
+
+  const cMap = {{ summary.claim_status_counts | tojson }};
+  const cKeys = Object.keys(cMap);
+  ClaimMateCharts.renderBar('repClaimsChart', cKeys, cKeys.map(k => cMap[k]), 'Claims', '#C45D35');
+
+  const tMap = {{ summary.claim_type_counts | tojson }};
+  const tKeys = Object.keys(tMap);
+  ClaimMateCharts.renderDoughnut('repTypeChart', tKeys, tKeys.map(k => tMap[k]));
+});
+</script>
+{% endblock %}

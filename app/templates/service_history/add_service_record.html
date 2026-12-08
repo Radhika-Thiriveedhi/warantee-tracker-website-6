@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Add Service Report — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Log Service & Repair Report</h2>
+    <p class="text-muted small mb-0">Document technical diagnosis, parts replaced, labor costs, and completion notes.</p>
+  </div>
+  <a href="{{ url_for('service_history.history_list') }}" class="btn btn-outline-stone btn-sm">Back to History</a>
+</div>
+
+<div class="cm-card p-4" style="max-width: 840px;">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">{{ form.registered_product_id.label(class="form-label") }}{{ form.registered_product_id(class="form-select") }}</div>
+      <div class="col-md-6">{{ form.claim_id.label(class="form-label") }}{{ form.claim_id(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.service_date.label(class="form-label") }}{{ form.service_date(class="form-control", type="date") }}</div>
+      <div class="col-md-4">{{ form.service_type.label(class="form-label") }}{{ form.service_type(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.technician_name.label(class="form-label") }}{{ form.technician_name(class="form-control") }}</div>
+    </div>
+
+    <div class="mb-3">{{ form.diagnosis.label(class="form-label") }}{{ form.diagnosis(class="form-control", rows=2, placeholder="Root cause found during bench inspection...") }}</div>
+    <div class="mb-3">{{ form.work_performed.label(class="form-label") }}{{ form.work_performed(class="form-control", rows=3, placeholder="Parts swapped, firmware flashed, stress test results...") }}</div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">{{ form.parts_replaced.label(class="form-label") }}{{ form.parts_replaced(class="form-control", placeholder="e.g. OEM Battery Pack #4421") }}</div>
+      <div class="col-md-3">{{ form.labor_cost.label(class="form-label") }}{{ form.labor_cost(class="form-control") }}</div>
+      <div class="col-md-3">{{ form.parts_cost.label(class="form-label") }}{{ form.parts_cost(class="form-control") }}</div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">{{ form.warranty_on_repair_days.label(class="form-label") }}{{ form.warranty_on_repair_days(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.next_service_date.label(class="form-label") }}{{ form.next_service_date(class="form-control", type="date") }}</div>
+      <div class="col-md-4 d-flex align-items-end pb-2">
+        <div class="form-check">{{ form.covered_by_warranty(class="form-check-input") }}{{ form.covered_by_warranty.label(class="form-check-label") }}</div>
+      </div>
+    </div>
+
+    <div class="mb-3">{{ form.completion_notes.label(class="form-label") }}{{ form.completion_notes(class="form-control", rows=2) }}</div>
+
+    <div class="form-check mb-4 p-3 rounded" style="background: var(--cm-sage-soft);">
+      <input class="form-check-input ms-0 me-2" type="checkbox" id="mark_claim_resolved" name="mark_claim_resolved" value="1" checked>
+      <label class="form-check-label fw-semibold" for="mark_claim_resolved">Also mark the linked claim as <strong>Resolved</strong> and notify the customer</label>
+    </div>
+
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+</div>
+{% endblock %}

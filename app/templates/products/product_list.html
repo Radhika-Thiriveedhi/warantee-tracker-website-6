@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Registered Products — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Registered Products</h2>
+    <p class="text-muted small mb-0">Track serial numbers, purchase dates, invoices, and active warranty terms.</p>
+  </div>
+  {% if not current_user.is_provider %}
+    <a href="{{ url_for('products.register_product') }}" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i> Register New Product
+    </a>
+  {% endif %}
+</div>
+
+<!-- Search & Filters -->
+<form method="GET" action="{{ url_for('products.product_list') }}" class="cm-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Search product, brand, model, or serial number...">
+    </div>
+    <div class="col-md-3">
+      <select name="category_id" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if selected_category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for st in warranty_statuses %}
+          <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100">Filter</button>
+      {% if q or selected_category_id or selected_status %}
+        <a href="{{ url_for('products.product_list') }}" class="btn btn-outline-stone">Reset</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+{% if products %}
+<div class="row g-3">
+  {% for product in products %}
+    {% set w = product.primary_warranty %}
+    <div class="col-md-6 col-xl-4">
+      <div class="cm-product-card">
+        <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="cm-product-icon-box">
+              <i class="bi {{ product.category.icon if product.category else 'bi-box-seam' }}"></i>
+            </div>
+            <div>
+              <div class="small text-muted fw-semibold">{{ product.brand }}</div>
+              <h6 class="fw-bold mb-0">{{ product.product_name }}</h6>
+            </div>
+          </div>
+          <span class="cm-badge {{ product.status_badge_class }}">{{ product.warranty_status }}</span>
+        </div>
+
+        <div class="mb-3">
+          <span class="cm-serial-chip"><i class="bi bi-upc"></i> {{ product.serial_number }}</span>
+        </div>
+
+        <div class="small text-muted mb-3">
+          <div>Purchased: <strong class="text-dark">{{ product.purchase_date|human_date }}</strong> · {{ product.purchase_price|currency }}</div>
+          {% if w %}
+            <div>Expires: <strong class="text-dark">{{ w.expiry_date|human_date }}</strong> ({{ w.days_remaining()|days_label }})</div>
+          {% endif %}
+          <div>Documents: <strong>{{ product.documents|length }}</strong> · Claims: <strong>{{ product.claims|length }}</strong></div>
+        </div>
+
+        {% if w %}
+          <div class="cm-warranty-bar mb-3">
+            <div class="cm-warranty-fill {{ 'fill-brick' if w.days_remaining() < 0 else ('fill-ochre' if w.days_remaining() <= 30 else 'fill-sage') }}" style="width: {{ w.progress_percent() }}%;"></div>
+          </div>
+        {% endif %}
+
+        <div class="mt-auto d-flex gap-2 pt-2 border-top">
+          <a href="{{ url_for('products.product_details', product_id=product.id) }}" class="btn btn-outline-sage btn-sm flex-grow-1">Open Dossier</a>
+          {% if not current_user.is_provider %}
+            <a href="{{ url_for('claims.submit_claim', product_id=product.id) }}" class="btn btn-terracotta btn-sm">Claim</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="cm-card p-5 text-center">
+  <div class="cm-kpi-icon kpi-stone mx-auto mb-3"><i class="bi bi-box-seam"></i></div>
+  <h4>No products matched your search</h4>
+  <p class="text-muted small mb-3">Register a purchased product to calculate its warranty window and store its invoice.</p>
+  <a href="{{ url_for('products.register_product') }}" class="btn btn-primary">Register a Product</a>
+</div>
+{% endif %}
+{% endblock %}

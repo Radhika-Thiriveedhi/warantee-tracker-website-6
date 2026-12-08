@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+
+{% block title %}ClaimMate — Keep Every Receipt, Warranty & Claim Organized{% endblock %}
+
+{% block public_content %}
+<section class="cm-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="cm-eyebrow">
+          <i class="bi bi-shield-check"></i> Personal Product & Warranty Registry
+        </span>
+        <h1 class="cm-hero-title">
+          Never lose a receipt or miss a warranty claim again.
+        </h1>
+        <p class="lead text-muted mb-4" style="font-size: 1.07rem;">
+          Store purchase invoices, serial numbers, and coverage windows in one calm workspace — and route repairs directly to certified service centers when something breaks.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('dashboard.home') }}" class="btn btn-primary px-4 py-2">Go to My Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary px-4 py-2">Start Free Registry</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-terracotta px-4 py-2">Try Demo Accounts</a>
+          {% endif %}
+          <a href="{{ url_for('home.about') }}" class="btn btn-outline-stone px-3 py-2">How It Works</a>
+        </div>
+
+        <!-- Live Mini Warranty Calculator -->
+        <div class="cm-card p-3 mt-2">
+          <div class="small fw-bold text-uppercase mb-2" style="color: var(--cm-sage); letter-spacing: 0.05em;">
+            <i class="bi bi-calendar-check me-1"></i> Quick Warranty Expiry Check
+          </div>
+          <div class="row g-2 align-items-end">
+            <div class="col-sm-5">
+              <label for="cmQuickPurchaseDate" class="form-label small mb-1">Purchase Date</label>
+              <input type="date" id="cmQuickPurchaseDate" class="form-control form-control-sm" value="2026-12-08">
+            </div>
+            <div class="col-sm-4">
+              <label for="cmQuickDuration" class="form-label small mb-1">Warranty Term</label>
+              <select id="cmQuickDuration" class="form-select form-select-sm">
+                <option value="12">1 Year (12 mo)</option>
+                <option value="24" selected>2 Years (24 mo)</option>
+                <option value="36">3 Years (36 mo)</option>
+                <option value="60">5 Years (60 mo)</option>
+              </select>
+            </div>
+            <div class="col-sm-3">
+              <a href="{{ url_for('auth.register') }}" class="btn btn-outline-sage btn-sm w-100">Save Item</a>
+            </div>
+          </div>
+          <div id="cmQuickCalcResult" class="small mt-2 pt-2 border-top" style="color: var(--cm-ink-soft);">
+            <strong>Calculated Expiry:</strong> 08 Dec 2028
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="cm-hero-img-frame">
+          <img src="{{ url_for('static', filename='images/hero-image.png') }}" alt="ClaimMate Warranty Desk Preview" class="img-fluid">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Modules -->
+<section class="py-5">
+  <div class="container py-2">
+    <div class="text-center mx-auto mb-5" style="max-width: 640px;">
+      <h2 class="mb-2">Everything built for real ownership & repair workflows</h2>
+      <p class="text-muted">Designed around how households, studios, and repair centers actually track products from unboxing through servicing.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-kpi-icon kpi-sage mb-3"><i class="bi bi-upc-scan"></i></div>
+          <h5 class="fw-bold mb-2">1. Product Registration</h5>
+          <p class="text-muted small mb-0">Log brand, model, serial number, retailer, price, and condition — or auto-fill common models from the built-in catalog.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-kpi-icon kpi-ochre mb-3"><i class="bi bi-calendar2-range"></i></div>
+          <h5 class="fw-bold mb-2">2. Automatic Warranty Math</h5>
+          <p class="text-muted small mb-0">Exact expiry dates, live remaining-days bars, expiring-soon alerts, and seamless extended warranty layering.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-kpi-icon kpi-terracotta mb-3"><i class="bi bi-file-earmark-pdf"></i></div>
+          <h5 class="fw-bold mb-2">3. Invoice & Document Vault</h5>
+          <p class="text-muted small mb-0">Attach PDF receipts, warranty certificates, and defect photos directly to products and download them anytime.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-kpi-icon kpi-terracotta mb-3"><i class="bi bi-tools"></i></div>
+          <h5 class="fw-bold mb-2">4. Guided Claim Tracking</h5>
+          <p class="text-muted small mb-0">Submit repair or replacement requests with live warranty validation and watch every step from Submitted to Resolved.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-kpi-icon kpi-sage mb-3"><i class="bi bi-wrench-adjustable-circle"></i></div>
+          <h5 class="fw-bold mb-2">5. Service Provider Desk</h5>
+          <p class="text-muted small mb-0">Authorized workshops accept assignments, update repair milestones, and publish detailed parts & labor service records.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cm-card p-4 h-100">
+          <div class="cm-kpi-icon kpi-stone mb-3"><i class="bi bi-filetype-pdf"></i></div>
+          <h5 class="fw-bold mb-2">6. Analytics & CSV/PDF Reports</h5>
+          <p class="text-muted small mb-0">Monitor coverage health, warranty savings, and claim turnaround — and export clean CSV or PDF reports in one click.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Role Portals & Certified Centers -->
+<section class="py-5 border-top" style="background-color: var(--cm-stone);">
+  <div class="container">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-7">
+        <h3 class="mb-3">Three dedicated workspaces, one shared truth</h3>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="cm-card p-3 h-100">
+              <span class="cm-badge badge-sage-soft mb-2">Customer</span>
+              <h6 class="fw-bold">Product Owner</h6>
+              <p class="small text-muted mb-0">Register items, store receipts, monitor expiry alerts, and track repair progress.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="cm-card p-3 h-100">
+              <span class="cm-badge badge-amber mb-2">Service Provider</span>
+              <h6 class="fw-bold">Repair Workshop</h6>
+              <p class="small text-muted mb-0">Accept claims, update inspection stages, log replaced parts, and close service jobs.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="cm-card p-3 h-100">
+              <span class="cm-badge badge-stone mb-2">Administrator</span>
+              <h6 class="fw-bold">Platform Ops</h6>
+              <p class="small text-muted mb-0">Verify service centers, manage product catalog, route claims, and review audit logs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="cm-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 fw-bold">Verified Service Network</h5>
+            <span class="cm-badge badge-sage-soft">{{ featured_providers|length }} Active</span>
+          </div>
+          {% for sp in featured_providers %}
+            <div class="d-flex justify-content-between align-items-start py-2 {% if not loop.last %}border-bottom{% endif %}">
+              <div>
+                <div class="fw-semibold">{{ sp.company_name }}</div>
+                <div class="small text-muted">{{ sp.specialization }} · {{ sp.service_city }}</div>
+              </div>
+              <span class="cm-badge badge-ochre"><i class="bi bi-star-fill"></i> {{ sp.rating }}</span>
+            </div>
+          {% else %}
+            <p class="text-muted small mb-0">Service partners register and verify directly in the platform.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

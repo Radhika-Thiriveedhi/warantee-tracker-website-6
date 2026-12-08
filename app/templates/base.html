@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ClaimMate — Warranty & Product Claim Management{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/products.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/warranties.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/claims.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+{% set use_app_shell = current_user.is_authenticated and not public_layout|default(false) %}
+
+{% if use_app_shell %}
+<div class="cm-app-shell">
+  <div id="cmSidebarBackdrop" class="cm-sidebar-backdrop"></div>
+  <aside id="cmSidebar" class="cm-sidebar">
+    <a href="{{ url_for('home.index') }}" class="cm-brand px-2 mb-3">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ClaimMate">
+      <span>ClaimMate</span>
+    </a>
+
+    <div class="cm-sidebar-section">Workspace</div>
+    <a href="{{ url_for('dashboard.home') }}" class="cm-sidebar-link {% if request.blueprint == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2"></i> Dashboard
+    </a>
+
+    {% if current_user.is_customer %}
+      <div class="cm-sidebar-section">My Inventory</div>
+      <a href="{{ url_for('products.product_list') }}" class="cm-sidebar-link {% if request.endpoint == 'products.product_list' or request.endpoint == 'products.product_details' or request.endpoint == 'products.edit_product' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> My Products
+      </a>
+      <a href="{{ url_for('products.register_product') }}" class="cm-sidebar-link {% if request.endpoint == 'products.register_product' %}active{% endif %}">
+        <i class="bi bi-plus-circle"></i> Register Product
+      </a>
+      <a href="{{ url_for('warranties.warranty_list') }}" class="cm-sidebar-link {% if request.blueprint == 'warranties' %}active{% endif %}">
+        <i class="bi bi-shield-check"></i> Warranties
+      </a>
+      <a href="{{ url_for('documents.document_list') }}" class="cm-sidebar-link {% if request.blueprint == 'documents' %}active{% endif %}">
+        <i class="bi bi-file-earmark-text"></i> Invoices & Docs
+      </a>
+      <div class="cm-sidebar-section">Claims & Repairs</div>
+      <a href="{{ url_for('claims.claim_list') }}" class="cm-sidebar-link {% if request.blueprint == 'claims' and request.endpoint != 'claims.submit_claim' %}active{% endif %}">
+        <i class="bi bi-clipboard2-pulse"></i> My Claims
+      </a>
+      <a href="{{ url_for('claims.submit_claim') }}" class="cm-sidebar-link {% if request.endpoint == 'claims.submit_claim' %}active{% endif %}">
+        <i class="bi bi-tools"></i> Submit Claim
+      </a>
+      <a href="{{ url_for('service_history.history_list') }}" class="cm-sidebar-link {% if request.blueprint == 'service_history' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i> Service History
+      </a>
+      <a href="{{ url_for('providers.provider_list') }}" class="cm-sidebar-link {% if request.blueprint == 'providers' %}active{% endif %}">
+        <i class="bi bi-shop"></i> Service Centers
+      </a>
+    {% elif current_user.is_provider %}
+      <div class="cm-sidebar-section">Service Queue</div>
+      <a href="{{ url_for('providers.provider_claims') }}" class="cm-sidebar-link {% if request.blueprint == 'providers' and request.endpoint != 'providers.provider_list' %}active{% endif %}">
+        <i class="bi bi-inbox"></i> Assigned Claims
+      </a>
+      <a href="{{ url_for('claims.claim_list') }}" class="cm-sidebar-link {% if request.blueprint == 'claims' %}active{% endif %}">
+        <i class="bi bi-clipboard2-check"></i> Claim Tracker
+      </a>
+      <a href="{{ url_for('service_history.history_list') }}" class="cm-sidebar-link {% if request.endpoint == 'service_history.history_list' %}active{% endif %}">
+        <i class="bi bi-wrench-adjustable"></i> Service Reports
+      </a>
+      <a href="{{ url_for('service_history.add_record') }}" class="cm-sidebar-link {% if request.endpoint == 'service_history.add_record' %}active{% endif %}">
+        <i class="bi bi-journal-plus"></i> Add Service Report
+      </a>
+      <a href="{{ url_for('documents.document_list') }}" class="cm-sidebar-link {% if request.blueprint == 'documents' %}active{% endif %}">
+        <i class="bi bi-file-earmark-medical"></i> Claim Documents
+      </a>
+    {% elif current_user.is_admin %}
+      <div class="cm-sidebar-section">Administration</div>
+      <a href="{{ url_for('admin.users') }}" class="cm-sidebar-link {% if request.endpoint == 'admin.users' %}active{% endif %}">
+        <i class="bi bi-people"></i> Users
+      </a>
+      <a href="{{ url_for('admin.providers') }}" class="cm-sidebar-link {% if request.endpoint == 'admin.providers' %}active{% endif %}">
+        <i class="bi bi-patch-check"></i> Service Providers
+      </a>
+      <a href="{{ url_for('admin.products') }}" class="cm-sidebar-link {% if request.endpoint == 'admin.products' %}active{% endif %}">
+        <i class="bi bi-box2"></i> Products & Catalog
+      </a>
+      <a href="{{ url_for('admin.claims') }}" class="cm-sidebar-link {% if request.endpoint == 'admin.claims' %}active{% endif %}">
+        <i class="bi bi-clipboard-data"></i> All Claims
+      </a>
+      <a href="{{ url_for('warranties.warranty_list') }}" class="cm-sidebar-link {% if request.blueprint == 'warranties' %}active{% endif %}">
+        <i class="bi bi-shield-check"></i> Warranties
+      </a>
+      <a href="{{ url_for('service_history.history_list') }}" class="cm-sidebar-link {% if request.blueprint == 'service_history' %}active{% endif %}">
+        <i class="bi bi-wrench"></i> Service Records
+      </a>
+      <a href="{{ url_for('admin.activity_logs') }}" class="cm-sidebar-link {% if request.endpoint == 'admin.activity_logs' %}active{% endif %}">
+        <i class="bi bi-terminal"></i> Activity Logs
+      </a>
+    {% endif %}
+
+    <div class="cm-sidebar-section">Insights & Account</div>
+    <a href="{{ url_for('reports.report_dashboard') }}" class="cm-sidebar-link {% if request.blueprint == 'reports' %}active{% endif %}">
+      <i class="bi bi-bar-chart-line"></i> Reports & Exports
+    </a>
+    <a href="{{ url_for('notifications.notification_list') }}" class="cm-sidebar-link {% if request.blueprint == 'notifications' %}active{% endif %}">
+      <i class="bi bi-bell"></i> Notifications
+      {% set unread_cnt = current_user.unread_notifications_count %}
+      <span id="cmNotifBadge" class="cm-badge badge-amber ms-auto {% if unread_cnt == 0 %}d-none{% endif %}">{{ unread_cnt }}</span>
+    </a>
+    <a href="{{ url_for('profile.view_profile') }}" class="cm-sidebar-link {% if request.blueprint == 'profile' %}active{% endif %}">
+      <i class="bi bi-person-gear"></i> Profile Settings
+    </a>
+
+    <div class="mt-auto pt-3 border-top">
+      <form action="{{ url_for('auth.logout') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-stone w-100 btn-sm text-start">
+          <i class="bi bi-box-arrow-left me-2"></i> Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="cm-main-column">
+    <header class="cm-topbar">
+      <div class="d-flex align-items-center gap-2">
+        <button id="cmSidebarToggle" class="btn btn-outline-stone btn-sm d-lg-none" type="button" aria-label="Toggle Menu">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+          <span class="fw-semibold text-muted small d-none d-sm-inline">
+            {% if current_user.is_admin %}Administrator Console{% elif current_user.is_provider %}Service Partner Desk{% else %}Personal Warranty Vault{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        {% if current_user.is_customer %}
+          <a href="{{ url_for('products.register_product') }}" class="btn btn-primary btn-sm d-none d-md-inline-flex align-items-center gap-1">
+            <i class="bi bi-plus-lg"></i> Add Product
+          </a>
+        {% endif %}
+        <a href="{{ url_for('notifications.notification_list') }}" class="btn btn-outline-stone btn-sm position-relative" title="Notifications">
+          <i class="bi bi-bell"></i>
+          {% if current_user.unread_notifications_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle p-1 rounded-circle" style="background: var(--cm-terracotta);"></span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('profile.view_profile') }}" class="cm-user-pill">
+          <span class="cm-avatar-circle">{{ current_user.initials }}</span>
+          <span class="d-none d-sm-inline">{{ current_user.full_name }}</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="cm-workspace">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-3">
+            {% for category, msg in messages %}
+              <div class="cm-alert cm-alert-{{ category if category in ['success','warning','danger','info'] else 'info' }} mb-2 d-flex justify-content-between align-items-center" data-autohide="{{ 'false' if category == 'danger' else 'true' }}">
+                <span>{{ msg }}</span>
+                <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+{% else %}
+<!-- Public Navbar -->
+<nav class="navbar navbar-expand-lg cm-navbar sticky-top">
+  <div class="container">
+    <a class="cm-brand" href="{{ url_for('home.index') }}">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ClaimMate">
+      <span>ClaimMate</span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-1">
+        <li class="nav-item"><a class="nav-link cm-nav-link {% if request.endpoint == 'home.index' %}active{% endif %}" href="{{ url_for('home.index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link cm-nav-link {% if request.endpoint == 'home.about' %}active{% endif %}" href="{{ url_for('home.about') }}">How It Works</a></li>
+        <li class="nav-item"><a class="nav-link cm-nav-link {% if request.endpoint == 'home.contact' %}active{% endif %}" href="{{ url_for('home.contact') }}">Support</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('dashboard.home') }}" class="btn btn-primary btn-sm">Open Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-stone btn-sm">Sign In</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="flex-grow-1">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container pt-3">
+        {% for category, msg in messages %}
+          <div class="cm-alert cm-alert-{{ category if category in ['success','warning','danger','info'] else 'info' }} mb-2 d-flex justify-content-between align-items-center">
+            <span>{{ msg }}</span>
+            <button type="button" class="btn-close btn-sm" onclick="this.parentElement.remove()"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block public_content %}{% block content_fallback %}{% endblock %}{% endblock %}
+</main>
+
+<footer class="cm-footer">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-5">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ClaimMate" style="width:28px;height:28px;border-radius:7px;">
+          <span class="font-serif fs-5 text-white">ClaimMate</span>
+        </div>
+        <p class="small mb-0 opacity-75">A practical home & office registry for invoices, product serial numbers, warranty expiries, and authorized service claims.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="small d-flex flex-wrap gap-3">
+          <a href="{{ url_for('home.index') }}">Home</a>
+          <a href="{{ url_for('home.about') }}">About</a>
+          <a href="{{ url_for('home.contact') }}">Contact</a>
+          <a href="{{ url_for('auth.login') }}">Sign In</a>
+          <a href="{{ url_for('auth.register') }}">Create Account</a>
+        </div>
+      </div>
+      <div class="col-md-3 text-md-end small opacity-75">
+        &copy; 2026 ClaimMate Registry
+      </div>
+    </div>
+  </div>
+</footer>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/product.js') }}"></script>
+<script src="{{ url_for('static', filename='js/warranty.js') }}"></script>
+<script src="{{ url_for('static', filename='js/claim.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

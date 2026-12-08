@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Good day, {{ current_user.full_name.split()[0] }}</h2>
+    <p class="text-muted small mb-0">Here is the live state of your registered products, warranties, and open claims.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('products.register_product') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i> Register Product
+    </a>
+    <a href="{{ url_for('claims.submit_claim') }}" class="btn btn-terracotta btn-sm">
+      <i class="bi bi-tools me-1"></i> Submit Claim
+    </a>
+  </div>
+</div>
+
+<!-- KPI Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Registered Products</div>
+        <div class="cm-kpi-value">{{ summary.total_products }}</div>
+        <div class="cm-kpi-sub">Value: {{ summary.total_asset_value|currency }}</div>
+      </div>
+      <div class="cm-kpi-icon kpi-sage"><i class="bi bi-box-seam"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Active Warranties</div>
+        <div class="cm-kpi-value">{{ summary.active_warranties }}</div>
+        <div class="cm-kpi-sub">{{ summary.expired_warranties }} expired total</div>
+      </div>
+      <div class="cm-kpi-icon kpi-sage"><i class="bi bi-shield-check"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Expiring Soon</div>
+        <div class="cm-kpi-value">{{ summary.expiring_warranties }}</div>
+        <div class="cm-kpi-sub"><a href="{{ url_for('warranties.expiring_soon') }}">Review deadlines &rarr;</a></div>
+      </div>
+      <div class="cm-kpi-icon kpi-ochre"><i class="bi bi-hourglass-split"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="cm-kpi-card">
+      <div>
+        <div class="cm-kpi-label">Open Claims</div>
+        <div class="cm-kpi-value">{{ summary.open_claims }}</div>
+        <div class="cm-kpi-sub">{{ summary.warranty_covered_savings|currency }} saved on repairs</div>
+      </div>
+      <div class="cm-kpi-icon kpi-terracotta"><i class="bi bi-clipboard2-pulse"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Expiring Warranties Alert Card -->
+  <div class="col-lg-7">
+    <div class="cm-card h-100">
+      <div class="cm-card-header">
+        <h5 class="mb-0 fw-bold">Warranty Coverage & Deadlines</h5>
+        <form method="POST" action="{{ url_for('warranties.run_reminders') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-stone btn-sm">
+            <i class="bi bi-bell me-1"></i> Check Reminders
+          </button>
+        </form>
+      </div>
+      <div class="cm-card-body">
+        {% if recent_products %}
+          {% for prod in recent_products %}
+            {% set w = prod.primary_warranty %}
+            <div class="py-2 {% if not loop.last %}border-bottom{% endif %}">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <a href="{{ url_for('products.product_details', product_id=prod.id) }}" class="fw-semibold text-dark">
+                  {{ prod.brand }} {{ prod.product_name }}
+                </a>
+                <span class="cm-badge {{ prod.status_badge_class }}">{{ prod.warranty_status }}</span>
+              </div>
+              {% if w %}
+                {% set pct = w.progress_percent() %}
+                {% set days_left = w.days_remaining() %}
+                <div class="cm-warranty-bar mb-1">
+                  <div class="cm-warranty-fill {{ 'fill-brick' if days_left < 0 else ('fill-ochre' if days_left <= 30 else 'fill-sage') }}" style="width: {{ pct }}%;"></div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted">
+                  <span>{{ w.warranty_type }} · Ends {{ w.expiry_date|human_date }}</span>
+                  <span>{{ days_left|days_label }}</span>
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-2">No products registered yet.</p>
+          <a href="{{ url_for('products.register_product') }}" class="btn btn-primary btn-sm">Register First Product</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="col-lg-5">
+    <div class="cm-card h-100">
+      <div class="cm-card-header">
+        <h5 class="mb-0 fw-bold">Warranty Health</h5>
+        <a href="{{ url_for('reports.report_dashboard') }}" class="small fw-semibold">Full Reports</a>
+      </div>
+      <div class="cm-card-body">
+        <div class="cm-chart-box">
+          <canvas id="customerWarrantyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Active Claims & Recent Documents -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="cm-card">
+      <div class="cm-card-header">
+        <h5 class="mb-0 fw-bold">Recent Claims</h5>
+        <a href="{{ url_for('claims.claim_list') }}" class="small fw-semibold">View All Claims</a>
+      </div>
+      <div class="table-responsive">
+        <table class="cm-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Product</th>
+              <th>Issue</th>
+              <th>Status</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for claim in recent_claims %}
+              <tr>
+                <td class="mono fw-semibold"><a href="{{ url_for('claims.claim_details', claim_id=claim.id) }}">{{ claim.claim_number }}</a></td>
+                <td>{{ claim.registered_product.brand }} {{ claim.registered_product.product_name }}</td>
+                <td>{{ claim.issue_title[:42] }}{% if claim.issue_title|length > 42 %}...{% endif %}</td>
+                <td><span class="cm-badge {{ claim.status_badge_class }}">{{ claim.status }}</span></td>
+                <td class="text-muted small">{{ claim.submitted_at|human_date }}</td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No claims filed yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="cm-card">
+      <div class="cm-card-header">
+        <h5 class="mb-0 fw-bold">Stored Invoices</h5>
+        <a href="{{ url_for('documents.upload_document') }}" class="btn btn-outline-stone btn-sm">Upload</a>
+      </div>
+      <div class="cm-card-body">
+        {% for doc in recent_docs %}
+          <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+            <div class="text-truncate me-2">
+              <a href="{{ url_for('documents.document_details', doc_id=doc.id) }}" class="fw-semibold small d-block text-truncate">{{ doc.title }}</a>
+              <span class="text-muted" style="font-size:0.75rem;">{{ doc.document_type }} · {{ doc.human_size }}</span>
+            </div>
+            <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}" class="btn btn-outline-stone btn-sm"><i class="bi bi-download"></i></a>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">Upload purchase invoices and warranty cards so they are always ready for a claim.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  ClaimMateCharts.renderDoughnut(
+    'customerWarrantyChart',
+    ['Active', 'Expiring Soon', 'Expired'],
+    [{{ summary.active_warranties }}, {{ summary.expiring_warranties }}, {{ summary.expired_warranties }}],
+    ['#245943', '#C98223', '#B84032']
+  );
+});
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Service Report — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Service & Repair Report</h2>
+    <p class="text-muted small mb-0">{{ summary.total_services }} records · Total Cost: {{ summary.total_service_cost|currency }} · Warranty Covered: {{ summary.warranty_covered_savings|currency }}</p>
+  </div>
+  <div class="d-flex gap-2 no-print">
+    <a href="{{ url_for('reports.export_report', report_type='services', fmt='csv') }}" class="btn btn-outline-sage btn-sm">Export CSV</a>
+    <a href="{{ url_for('reports.export_report', report_type='services', fmt='pdf') }}" class="btn btn-primary btn-sm">Export PDF</a>
+  </div>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Technician</th><th>Parts Replaced</th><th>Total</th><th>Covered</th></tr></thead>
+      <tbody>
+        {% for s in summary.services %}
+          <tr>
+            <td class="small">{{ s.service_date|human_date }}</td>
+            <td class="fw-semibold">{{ s.registered_product.brand }} {{ s.registered_product.product_name }}</td>
+            <td>{{ s.service_type }}</td>
+            <td class="small">{{ s.technician_name or '—' }}</td>
+            <td class="small">{{ s.parts_replaced or 'None' }}</td>
+            <td>{{ s.total_cost|currency }}</td>
+            <td><span class="cm-badge {{ 'badge-sage-soft' if s.covered_by_warranty else 'badge-stone' }}">{{ 'Yes' if s.covered_by_warranty else 'No' }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

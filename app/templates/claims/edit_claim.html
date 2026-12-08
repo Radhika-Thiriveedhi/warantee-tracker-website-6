@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit Claim {{ claim.claim_number }} — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Edit Claim <span class="mono">{{ claim.claim_number }}</span></h2>
+  <a href="{{ url_for('claims.claim_details', claim_id=claim.id) }}" class="btn btn-outline-stone btn-sm">Back to Claim</a>
+</div>
+
+<div class="cm-card p-4" style="max-width: 760px;">
+  <form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div class="row g-3 mb-3">
+      <div class="col-md-4">{{ form.claim_type.label(class="form-label") }}{{ form.claim_type(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.issue_category.label(class="form-label") }}{{ form.issue_category(class="form-select") }}</div>
+      <div class="col-md-4">{{ form.priority.label(class="form-label") }}{{ form.priority(class="form-select") }}</div>
+    </div>
+    <div class="mb-3">{{ form.issue_title.label(class="form-label") }}{{ form.issue_title(class="form-control") }}</div>
+    <div class="mb-3">{{ form.issue_description.label(class="form-label") }}{{ form.issue_description(class="form-control", rows=4) }}</div>
+    <div class="mb-4">{{ form.attachment.label(class="form-label") }}{{ form.attachment(class="form-control") }}</div>
+    {{ form.submit(class="btn btn-primary") }}
+  </form>
+</div>
+{% endblock %}

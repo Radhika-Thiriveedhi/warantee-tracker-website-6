@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin: All Claims — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Claim Routing & Oversight</h2>
+    <p class="text-muted small mb-0">Assign or reassign claims to verified service centers and inspect status updates.</p>
+  </div>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Ticket</th><th>Product</th><th>Customer</th><th>Status</th><th>Assigned Provider</th><th>Quick Assign</th><th></th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+          <tr>
+            <td class="mono fw-bold"><a href="{{ url_for('claims.claim_details', claim_id=c.id) }}">{{ c.claim_number }}</a></td>
+            <td class="small fw-semibold">{{ c.registered_product.brand }} {{ c.registered_product.product_name }}</td>
+            <td class="small">{{ c.customer.full_name }}</td>
+            <td><span class="cm-badge {{ c.status_badge_class }}">{{ c.status }}</span></td>
+            <td class="small">{{ c.assigned_provider.company_name if c.assigned_provider else 'Unassigned' }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('claims.assign_provider', claim_id=c.id) }}" class="d-flex gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="assigned_provider_id" class="form-select form-select-sm" style="min-width:160px;">
+                  {% for sp in providers %}
+                    <option value="{{ sp.id }}" {% if c.assigned_provider_id == sp.id %}selected{% endif %}>{{ sp.company_name }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-sage btn-sm">Assign</button>
+              </form>
+            </td>
+            <td><a href="{{ url_for('claims.claim_details', claim_id=c.id) }}" class="btn btn-outline-stone btn-sm">Open</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

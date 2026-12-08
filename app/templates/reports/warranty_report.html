@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Warranty Report — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h2 class="mb-0">Warranty Coverage Report</h2>
+    <p class="text-muted small mb-0">{{ summary.total_warranties }} warranties · {{ summary.active_warranties }} active · {{ summary.expired_warranties }} expired</p>
+  </div>
+  <div class="d-flex gap-2 no-print">
+    <a href="{{ url_for('reports.export_report', report_type='warranties', fmt='csv') }}" class="btn btn-outline-sage btn-sm">Export CSV</a>
+    <a href="{{ url_for('reports.export_report', report_type='warranties', fmt='pdf') }}" class="btn btn-primary btn-sm">Export PDF</a>
+  </div>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Product</th><th>Serial</th><th>Type</th><th>Provider</th><th>Start</th><th>Expiry</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for w in summary.warranties %}
+          <tr>
+            <td class="fw-semibold">{{ w.registered_product.brand }} {{ w.registered_product.product_name }}</td>
+            <td class="mono small">{{ w.registered_product.serial_number }}</td>
+            <td>{{ w.warranty_type }}</td>
+            <td>{{ w.provider_name }}</td>
+            <td class="small">{{ w.start_date|human_date }}</td>
+            <td class="small">{{ w.expiry_date|human_date }}</td>
+            <td><span class="cm-badge badge-stone">{{ w.computed_status() }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

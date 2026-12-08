@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+env/
+
+# Flask / Database
+instance/*.db
+instance/*.sqlite
+*.db
+.env
+
+# Uploads & Exports (keep folder structure via .gitkeep)
+uploads/invoices/*
+!uploads/invoices/.gitkeep
+uploads/warranty_documents/*
+!uploads/warranty_documents/.gitkeep
+uploads/product_images/*
+!uploads/product_images/.gitkeep
+uploads/claim_attachments/*
+!uploads/claim_attachments/.gitkeep
+
+exports/warranty_reports/*
+!exports/warranty_reports/.gitkeep
+exports/claim_reports/*
+!exports/claim_reports/.gitkeep
+exports/service_reports/*
+!exports/service_reports/.gitkeep
+
+# Testing & IDE
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

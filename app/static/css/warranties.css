@@ -1,0 +1,27 @@
+/* ==========================================================================
+   ClaimMate — Warranty Progress & Expiry Trackers
+   ========================================================================== */
+
+.cm-warranty-bar {
+  height: 9px;
+  background-color: #EAE3D6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cm-warranty-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.fill-sage { background-color: var(--cm-sage); }
+.fill-ochre { background-color: var(--cm-ochre); }
+.fill-brick { background-color: var(--cm-brick); }
+
+.cm-calc-preview {
+  background-color: var(--cm-sage-soft);
+  border: 1px solid #C2D9CD;
+  border-radius: var(--cm-radius-md);
+  padding: 1rem 1.15rem;
+}

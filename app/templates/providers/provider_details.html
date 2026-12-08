@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ provider.company_name }} — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="small text-muted"><a href="{{ url_for('providers.provider_list') }}">Service Centers</a> / Partner Profile</div>
+    <h2 class="mb-0">{{ provider.company_name }}</h2>
+  </div>
+  {% if provider.is_verified %}
+    <span class="cm-badge badge-sage"><i class="bi bi-patch-check-fill"></i> Verified Authorized Partner</span>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cm-card p-4">
+      <h5 class="fw-bold mb-2">Workshop Overview</h5>
+      <p class="text-muted">{{ provider.bio or 'Authorized repair workshop supporting warranty claims on ClaimMate.' }}</p>
+      <div class="row g-3 small mt-2 pt-3 border-top">
+        <div class="col-sm-6"><div class="text-muted">Contact Person</div><div class="fw-semibold">{{ provider.contact_person }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Specialization</div><div class="fw-semibold">{{ provider.specialization }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Email</div><div class="fw-semibold">{{ provider.email }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Phone</div><div class="fw-semibold">{{ provider.phone }}</div></div>
+        <div class="col-sm-12"><div class="text-muted">Workshop Address</div><div class="fw-semibold">{{ provider.address or provider.service_city or 'Nationwide Mail-In' }}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cm-card p-4">
+      <h5 class="fw-bold mb-3">Service Performance</h5>
+      <div class="d-flex justify-content-between py-2 border-bottom small"><span>Customer Rating</span><strong>{{ provider.rating }} / 5.0</strong></div>
+      <div class="d-flex justify-content-between py-2 border-bottom small"><span>Avg Turnaround</span><strong>{{ provider.turnaround_days }} business days</strong></div>
+      <div class="d-flex justify-content-between py-2 border-bottom small"><span>Claims Resolved</span><strong>{{ completed_count }}</strong></div>
+      <div class="d-flex justify-content-between py-2 small"><span>Certification #</span><span class="mono">{{ provider.license_number or 'Verified' }}</span></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

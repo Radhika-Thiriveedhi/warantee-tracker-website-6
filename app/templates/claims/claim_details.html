@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Claim {{ claim.claim_number }} — ClaimMate{% endblock %}
+
+{% block content %}
+{% set steps = ['Submitted', 'Under Review', 'Approved', 'In Progress', 'Resolved'] %}
+{% set cur_idx = claim.workflow_step_index %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <div class="small text-muted"><a href="{{ url_for('claims.claim_list') }}">Claims</a> / <span class="mono">{{ claim.claim_number }}</span></div>
+    <h2 class="mb-1">{{ claim.issue_title }}</h2>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <span class="cm-badge {{ claim.status_badge_class }}">{{ claim.status }}</span>
+      <span class="cm-badge badge-stone">{{ claim.claim_type }}</span>
+      <span class="cm-badge badge-stone">Priority: {{ claim.priority }}</span>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if (current_user.is_provider or current_user.is_admin) %}
+      <a href="{{ url_for('providers.update_claim_status', claim_id=claim.id) }}" class="btn btn-primary btn-sm"><i class="bi bi-arrow-repeat me-1"></i> Update Status</a>
+      <a href="{{ url_for('service_history.add_record', claim_id=claim.id) }}" class="btn btn-terracotta btn-sm"><i class="bi bi-journal-plus me-1"></i> Add Service Report</a>
+    {% endif %}
+    {% if (current_user.is_admin or (claim.customer_id == current_user.id and claim.status == 'Submitted')) %}
+      <a href="{{ url_for('claims.edit_claim', claim_id=claim.id) }}" class="btn btn-outline-stone btn-sm">Edit</a>
+    {% endif %}
+    {% if claim.customer_id == current_user.id and claim.status in ['Submitted', 'Under Review'] %}
+      <form method="POST" action="{{ url_for('claims.cancel_claim', claim_id=claim.id) }}" onsubmit="return confirm('Cancel this claim?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-stone btn-sm text-danger">Cancel Claim</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('claims.claim_history', claim_id=claim.id) }}" class="btn btn-outline-stone btn-sm">Full Audit History</a>
+  </div>
+</div>
+
+<!-- Progress Tracker -->
+<div class="cm-card p-4 mb-4">
+  <h6 class="fw-bold mb-3">Claim Progress</h6>
+  {% if claim.status in ['Rejected', 'Cancelled'] %}
+    <div class="cm-alert cm-alert-danger mb-0">
+      <strong>{{ claim.status }}:</strong> {{ claim.rejection_reason or 'This claim was closed without repair completion.' }}
+    </div>
+  {% else %}
+    <div class="cm-stepper">
+      {% for step in steps %}
+        {% set s_idx = loop.index0 %}
+        <div class="cm-step {% if cur_idx > s_idx or (claim.status == 'Resolved' and s_idx == 4) %}completed{% elif cur_idx == s_idx %}current{% endif %}">
+          <div class="cm-step-dot">{% if cur_idx > s_idx or (claim.status == 'Resolved' and s_idx == 4) %}<i class="bi bi-check-lg"></i>{% else %}{{ loop.index }}{% endif %}</div>
+          <div class="cm-step-label">{{ step }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cm-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Issue & Warranty Context</h5>
+      <p class="mb-3">{{ claim.issue_description }}</p>
+      {% if claim.resolution_summary %}
+        <div class="cm-alert cm-alert-success mb-3">
+          <strong>Resolution Summary:</strong> {{ claim.resolution_summary }}
+        </div>
+      {% endif %}
+      <div class="row g-3 small pt-2 border-top">
+        <div class="col-sm-6"><div class="text-muted">Product</div><div class="fw-semibold"><a href="{{ url_for('products.product_details', product_id=claim.registered_product_id) }}">{{ claim.registered_product.brand }} {{ claim.registered_product.product_name }}</a></div></div>
+        <div class="col-sm-6"><div class="text-muted">Serial Number</div><div class="mono fw-semibold">{{ claim.registered_product.serial_number }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Warranty Plan</div><div class="fw-semibold">{{ claim.warranty.provider_name if claim.warranty else 'No active warranty attached' }}</div></div>
+        <div class="col-sm-6"><div class="text-muted">Estimated / Covered</div><div class="fw-semibold">{{ claim.estimated_cost|currency }} est · {{ claim.covered_amount|currency }} covered</div></div>
+      </div>
+    </div>
+
+    <!-- Status Timeline -->
+    <div class="cm-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Status Timeline</h5>
+      <div class="cm-timeline">
+        {% for entry in claim.status_history %}
+          <div class="cm-timeline-item">
+            <span class="cm-timeline-dot"></span>
+            <div class="d-flex justify-content-between">
+              <span class="fw-bold small">{{ entry.new_status }}</span>
+              <span class="small text-muted">{{ entry.created_at|human_date }}</span>
+            </div>
+            <div class="small text-muted">{{ entry.notes }}</div>
+            {% if entry.changed_by %}<div class="text-muted" style="font-size:0.74rem;">by {{ entry.changed_by.full_name }}</div>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Service Reports -->
+    <div class="cm-card p-4">
+      <h5 class="fw-bold mb-3">Linked Service Reports</h5>
+      {% for sr in claim.service_records %}
+        <div class="p-3 rounded border mb-2" style="background: var(--cm-bg);">
+          <div class="d-flex justify-content-between mb-1">
+            <strong>{{ sr.service_type }} — {{ sr.technician_name }}</strong>
+            <span class="small text-muted">{{ sr.service_date|human_date }}</span>
+          </div>
+          <div class="small mb-1"><strong>Diagnosis:</strong> {{ sr.diagnosis }}</div>
+          <div class="small mb-1"><strong>Work Performed:</strong> {{ sr.work_performed }}</div>
+          <div class="small text-muted">Parts: {{ sr.parts_replaced or 'None' }} · Total: {{ sr.total_cost|currency }}</div>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No service report filed yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="cm-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Assigned Service Center</h5>
+      {% if claim.assigned_provider %}
+        {% set sp = claim.assigned_provider %}
+        <div class="fw-bold fs-6">{{ sp.company_name }}</div>
+        <div class="small text-muted mb-2">{{ sp.specialization }}</div>
+        <div class="small mb-2">
+          <div><i class="bi bi-telephone me-1"></i> {{ sp.phone }}</div>
+          <div><i class="bi bi-envelope me-1"></i> {{ sp.email }}</div>
+          <div><i class="bi bi-geo-alt me-1"></i> {{ sp.address or sp.service_city }}</div>
+        </div>
+        <span class="cm-badge badge-stone">Provider Decision: {{ claim.provider_decision }}</span>
+      {% else %}
+        <p class="small text-muted mb-0">Awaiting assignment to an authorized repair partner.</p>
+      {% endif %}
+
+      {% if current_user.is_admin and has_providers %}
+        <hr class="my-3">
+        <form method="POST" action="{{ url_for('claims.assign_provider', claim_id=claim.id) }}">
+          {{ assign_form.hidden_tag() }}
+          <div class="mb-2">{{ assign_form.assigned_provider_id.label(class="form-label small") }}{{ assign_form.assigned_provider_id(class="form-select form-select-sm") }}</div>
+          <div class="mb-2">{{ assign_form.notes(class="form-control form-control-sm", rows=2, placeholder="Optional dispatch note...") }}</div>
+          {{ assign_form.submit(class="btn btn-primary btn-sm w-100") }}
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="cm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Claim Attachments</h5>
+        <a href="{{ url_for('documents.upload_document', product_id=claim.registered_product_id, claim_id=claim.id, type='Claim Photo') }}" class="small fw-semibold">+ Add File</a>
+      </div>
+      {% for doc in claim.documents %}
+        <div class="d-flex justify-content-between align-items-center py-2 {% if not loop.last %}border-bottom{% endif %}">
+          <a href="{{ url_for('documents.document_details', doc_id=doc.id) }}" class="small fw-semibold text-truncate me-2">{{ doc.title }}</a>
+          <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}" class="btn btn-outline-stone btn-sm"><i class="bi bi-download"></i></a>
+        </div>
+      {% else %}
+        <p class="small text-muted mb-0">No attachments uploaded for this claim.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

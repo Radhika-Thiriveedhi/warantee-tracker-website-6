@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Admin: Service Providers — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="mb-0">Service Provider Management</h2>
+  <p class="text-muted small mb-0">Verify repair partners so they receive customer claims and appear in the directory.</p>
+</div>
+
+<div class="cm-card">
+  <div class="table-responsive">
+    <table class="cm-table">
+      <thead><tr><th>Workshop</th><th>Contact</th><th>Specialization</th><th>City</th><th>Status</th><th>Active Jobs</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for sp in providers %}
+          <tr>
+            <td>
+              <a href="{{ url_for('providers.provider_details', provider_id=sp.id) }}" class="fw-semibold">{{ sp.company_name }}</a>
+              <div class="small text-muted mono">{{ sp.license_number or 'No license listed' }}</div>
+            </td>
+            <td class="small">{{ sp.contact_person }}<br><span class="text-muted">{{ sp.email }}</span></td>
+            <td class="small">{{ sp.specialization }}</td>
+            <td class="small">{{ sp.service_city or '—' }}</td>
+            <td><span class="cm-badge {{ 'badge-sage-soft' if sp.is_verified else 'badge-ochre' }}">{{ 'Verified' if sp.is_verified else 'Pending' }}</span></td>
+            <td>{{ sp.active_claim_count }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.toggle_provider_verify', provider_id=sp.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm {{ 'btn-outline-stone' if sp.is_verified else 'btn-primary' }}">
+                  {{ 'Revoke Verification' if sp.is_verified else 'Verify Partner' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

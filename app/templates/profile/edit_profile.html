@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile — ClaimMate{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-0">Edit Profile & Settings</h2>
+    <p class="text-muted small mb-0">Keep your address, alert timing, and password current.</p>
+  </div>
+  <a href="{{ url_for('profile.view_profile') }}" class="btn btn-outline-stone btn-sm">Back to Profile</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="cm-card p-4">
+      <form method="POST" enctype="multipart/form-data" action="{{ url_for('profile.edit_profile') }}">
+        {{ form.hidden_tag() }}
+        <h5 class="fw-bold mb-3">Basic Information</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">{{ form.full_name.label(class="form-label") }}{{ form.full_name(class="form-control") }}</div>
+          <div class="col-md-6">{{ form.phone.label(class="form-label") }}{{ form.phone(class="form-control") }}</div>
+          <div class="col-12">{{ form.avatar.label(class="form-label") }}{{ form.avatar(class="form-control") }}</div>
+        </div>
+
+        {% if current_user.is_customer %}
+          <h5 class="fw-bold mb-3">Address & Reminder Preferences</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">{{ form.address_line1.label(class="form-label") }}{{ form.address_line1(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.address_line2.label(class="form-label") }}{{ form.address_line2(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.city.label(class="form-label") }}{{ form.city(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.state.label(class="form-label") }}{{ form.state(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.postal_code.label(class="form-label") }}{{ form.postal_code(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.country.label(class="form-label") }}{{ form.country(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.preferred_contact.label(class="form-label") }}{{ form.preferred_contact(class="form-select") }}</div>
+            <div class="col-md-4">{{ form.reminder_days_before.label(class="form-label") }}{{ form.reminder_days_before(class="form-control") }}</div>
+          </div>
+        {% elif current_user.is_provider %}
+          <h5 class="fw-bold mb-3">Service Workshop Details</h5>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">{{ form.company_name.label(class="form-label") }}{{ form.company_name(class="form-control") }}</div>
+            <div class="col-md-6">{{ form.specialization.label(class="form-label") }}{{ form.specialization(class="form-control") }}</div>
+            <div class="col-md-12">{{ form.supported_brands.label(class="form-label") }}{{ form.supported_brands(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.service_city.label(class="form-label") }}{{ form.service_city(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.service_state.label(class="form-label") }}{{ form.service_state(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.turnaround_days.label(class="form-label") }}{{ form.turnaround_days(class="form-control") }}</div>
+            <div class="col-md-8">{{ form.address.label(class="form-label") }}{{ form.address(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.license_number.label(class="form-label") }}{{ form.license_number(class="form-control") }}</div>
+            <div class="col-12">{{ form.bio.label(class="form-label") }}{{ form.bio(class="form-control", rows=3) }}</div>
+            <div class="col-12"><div class="form-check">{{ form.is_available(class="form-check-input") }}{{ form.is_available.label(class="form-check-label") }}</div></div>
+          </div>
+        {% endif %}
+
+        {{ form.submit(class="btn btn-primary") }}
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="cm-card p-4">
+      <h5 class="fw-bold mb-3">Change Password</h5>
+      <form method="POST" action="{{ url_for('profile.change_password') }}">
+        {{ pw_form.hidden_tag() }}
+        <div class="mb-3">{{ pw_form.current_password.label(class="form-label") }}{{ pw_form.current_password(class="form-control") }}</div>
+        <div class="mb-3">{{ pw_form.new_password.label(class="form-label") }}{{ pw_form.new_password(class="form-control") }}</div>
+        <div class="mb-4">{{ pw_form.confirm_new_password.label(class="form-label") }}{{ pw_form.confirm_new_password(class="form-control") }}</div>
+        {{ pw_form.submit(class="btn btn-outline-sage w-100") }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

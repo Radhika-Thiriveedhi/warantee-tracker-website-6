@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+
+{% block title %}How ClaimMate Works — ClaimMate{% endblock %}
+
+{% block public_content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <span class="cm-eyebrow">About ClaimMate</span>
+      <h1 class="mb-3">Built to end the "where did I put that receipt?" scramble.</h1>
+      <p class="lead text-muted mb-4">
+        Most warranties go unused not because coverage expired, but because proof of purchase and serial numbers were scattered across old emails, paper drawers, and retailer portals. ClaimMate brings customers, certified repair centers, and administrators onto a calm, structured workflow.
+      </p>
+
+      <div class="cm-card p-4 mb-4">
+        <h4 class="mb-3">Typical Claim Lifecycle</h4>
+        <div class="cm-stepper mb-3">
+          <div class="cm-step completed"><div class="cm-step-dot">1</div><div class="cm-step-label">Submitted</div></div>
+          <div class="cm-step completed"><div class="cm-step-dot">2</div><div class="cm-step-label">Under Review</div></div>
+          <div class="cm-step completed"><div class="cm-step-dot">3</div><div class="cm-step-label">Approved</div></div>
+          <div class="cm-step current"><div class="cm-step-dot">4</div><div class="cm-step-label">In Progress</div></div>
+          <div class="cm-step"><div class="cm-step-dot">5</div><div class="cm-step-label">Resolved</div></div>
+        </div>
+        <p class="small text-muted mb-0">
+          Every transition records who made the change, diagnostic findings, covered repair values, and final technician completion notes.
+        </p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="cm-card p-4 h-100">
+            <h5 class="fw-bold">Privacy & Role Isolation</h5>
+            <p class="small text-muted mb-0">Customers only access their own products, invoices, and claims. Service providers only view claims assigned to their verified workshop.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="cm-card p-4 h-100">
+            <h5 class="fw-bold">Open Portable Exports</h5>
+            <p class="small text-muted mb-0">Download your complete warranty portfolio, claim tracker, or service history anytime as clean CSV spreadsheets or formatted PDF reports.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
