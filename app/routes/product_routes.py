@@ -35,7 +35,7 @@ from app.utils.constants import (
     WARRANTY_STATUS_EXPIRING,
 )
 from app.utils.file_handler import resolve_upload_path
-from app.utils.permissions import get_product_or_404
+from app.utils.permissions import get_accessible_products_for_user, get_product_or_404
 
 product_bp = Blueprint("products", __name__, url_prefix="/products")
 
@@ -222,3 +222,28 @@ def catalog_item_json(catalog_id: int):
             "default_warranty_months": item.default_warranty_months,
         }
     )
+
+
+@product_bp.route("/api/list")
+@login_required
+def api_list_products():
+    """Return JSON list of registered products scoped to caller permissions."""
+    rows = (
+        RegisteredProduct.query.join(RegisteredProduct.claims)
+        .filter_by(assigned_provider_id=current_user.service_provider.id)
+        .distinct()
+        .all()
+        if (current_user.is_provider and current_user.service_provider)
+        else get_accessible_products_for_user(current_user)
+    )
+    return jsonify([
+        {
+            "id": p.id,
+            "brand": p.brand,
+            "product_name": p.product_name,
+            "serial_number": p.serial_number,
+            "warranty_status": p.warranty_status,
+            "days_remaining": p.days_remaining,
+        }
+        for p in rows
+    ])
