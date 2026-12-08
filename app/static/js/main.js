@@ -70,3 +70,14 @@ window.ClaimMateCalculateExpiry = async function (startDate, months) {
     return null;
   }
 };
+
+/** Bind global Escape key to close mobile navigation drawer cleanly. */
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const sidebar = document.getElementById("cmSidebar");
+  const backdrop = document.getElementById("cmSidebarBackdrop");
+  if (sidebar && sidebar.classList.contains("open")) {
+    sidebar.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("show");
+  }
+});
