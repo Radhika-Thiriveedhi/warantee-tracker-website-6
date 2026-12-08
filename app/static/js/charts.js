@@ -16,6 +16,11 @@ window.ClaimMateCharts = {
     return new Chart(el, { type, data, options: { responsive: true, maintainAspectRatio: false, ...options } });
   },
 
+  destroyChart(canvasEl) {
+    const existing = canvasEl && typeof Chart !== "undefined" ? Chart.getChart(canvasEl) : null;
+    if (existing) existing.destroy();
+  },
+
   renderDoughnut(canvasId, labels, values, customColors = null) {
     const safeLabels = labels && labels.length ? labels : ["No Data"];
     const safeValues = values && values.length ? this._sanitizeValues(values) : [0];
