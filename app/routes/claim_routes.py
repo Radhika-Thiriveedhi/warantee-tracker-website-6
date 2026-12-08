@@ -1,6 +1,6 @@
 """Warranty claim submission, tracking, edit, assignment, and history routes."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -286,3 +286,29 @@ def assign_provider(claim_id: int):
         except ValueError as exc:
             flash(str(exc), "danger")
     return redirect(url_for("claims.claim_details", claim_id=claim.id))
+
+
+from app.utils.sla import compute_claim_sla_status
+
+
+@claim_bp.route("/api/list")
+@login_required
+def api_list_claims():
+    """Return JSON list of claims scoped by customer, assigned provider, or admin."""
+    q = Claim.query
+    if current_user.is_customer:
+        q = q.filter(Claim.customer_id == current_user.id)
+    elif current_user.is_provider and current_user.service_provider:
+        q = q.filter(Claim.assigned_provider_id == current_user.service_provider.id)
+    claims = q.order_by(Claim.submitted_at.desc()).all()
+    return jsonify([
+        {
+            "id": c.id,
+            "claim_number": c.claim_number,
+            "status": c.status,
+            "priority": c.priority,
+            "provider_decision": c.provider_decision,
+            "sla": compute_claim_sla_status(c),
+        }
+        for c in claims
+    ])
