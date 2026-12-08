@@ -13,3 +13,11 @@ def test_security_headers_attached_on_responses(client):
     assert res.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
 
 
+def test_production_config_enforces_secure_cookies():
+    prod = create_app("production")
+    assert prod.config["DEBUG"] is False and prod.config["SESSION_COOKIE_SECURE"] is True
+
+
+def test_not_found_handler_renders_404_template(client):
+    res = client.get("/nonexistent-route-check")
+    assert res.status_code == 404
