@@ -121,15 +121,7 @@ def submit_claim(
     )
     if provider:
         history_note += f" Routed to {provider.company_name}."
-    db.session.add(
-        ClaimStatusHistory(
-            claim_id=claim.id,
-            old_status="",
-            new_status=CLAIM_STATUS_SUBMITTED,
-            changed_by_id=customer.id,
-            notes=history_note,
-        )
-    )
+    _append_claim_history(claim.id, "", CLAIM_STATUS_SUBMITTED, customer.id, history_note)
 
     if attachment_file and getattr(attachment_file, "filename", ""):
         store_document(
@@ -143,10 +135,7 @@ def submit_claim(
             commit=False,
         )
 
-    try:
-        claim_link = url_for("claims.claim_details", claim_id=claim.id)
-    except RuntimeError:
-        claim_link = ""
+    claim_link = _claim_detail_link(claim.id)
 
     create_notification(
         customer.id,
@@ -217,20 +206,9 @@ def transition_claim_status(
         claim.resolved_at = _utc_now()
 
     if new_status != old_status or notes or resolution_summary:
-        db.session.add(
-            ClaimStatusHistory(
-                claim_id=claim.id,
-                old_status=old_status,
-                new_status=new_status,
-                changed_by_id=actor.id,
-                notes=(notes or resolution_summary or rejection_reason or f"Updated to {new_status}").strip(),
-            )
-        )
+        _append_claim_history(claim.id, old_status, new_status, actor.id, (notes or resolution_summary or rejection_reason or f"Updated to {new_status}").strip())
 
-    try:
-        link = url_for("claims.claim_details", claim_id=claim.id)
-    except RuntimeError:
-        link = ""
+    link = _claim_detail_link(claim.id)
 
     create_notification(
         claim.customer_id,
@@ -264,20 +242,9 @@ def assign_provider_to_claim(
     if claim.status == CLAIM_STATUS_SUBMITTED:
         claim.status = CLAIM_STATUS_UNDER_REVIEW
 
-    db.session.add(
-        ClaimStatusHistory(
-            claim_id=claim.id,
-            old_status=claim.status,
-            new_status=claim.status,
-            changed_by_id=actor.id,
-            notes=notes or f"Assigned to {provider.company_name}.",
-        )
-    )
+    _append_claim_history(claim.id, claim.status, claim.status, actor.id, notes or f"Assigned to {provider.company_name}.")
 
-    try:
-        link = url_for("claims.claim_details", claim_id=claim.id)
-    except RuntimeError:
-        link = ""
+    link = _claim_detail_link(claim.id)
 
     if provider.user_id:
         create_notification(
@@ -331,15 +298,7 @@ def provider_respond_to_claim(
     claim.assigned_provider_id = None
     claim.rejection_reason = (reason or "Workload or parts unavailable").strip()
 
-    db.session.add(
-        ClaimStatusHistory(
-            claim_id=claim.id,
-            old_status=claim.status,
-            new_status=claim.status,
-            changed_by_id=actor.id,
-            notes=f"{old_provider} declined assignment: {claim.rejection_reason}. Awaiting reassignment.",
-        )
-    )
+    _append_claim_history(claim.id, claim.status, claim.status, actor.id, f"{old_provider} declined assignment: {claim.rejection_reason}. Awaiting reassignment.")
     create_notification(
         claim.customer_id,
         f"Reassigning Claim {claim.claim_number}",
