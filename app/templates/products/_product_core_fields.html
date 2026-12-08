@@ -1,0 +1,29 @@
+<div class="row g-3">
+  <div class="col-md-6">{{ form.category_id.label(class="form-label") }}{{ form.category_id(class="form-select") }}</div>
+  <div class="col-md-6">{{ form.condition.label(class="form-label") }}{{ form.condition(class="form-select") }}</div>
+  <div class="col-md-6">
+    {{ form.product_name.label(class="form-label") }}
+    {{ form.product_name(class="form-control", placeholder=name_placeholder|default('')) }}
+    {% for e in form.product_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="col-md-6">
+    {{ form.brand.label(class="form-label") }}
+    {{ form.brand(class="form-control", placeholder=brand_placeholder|default('')) }}
+    {% for e in form.brand.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="col-md-6">{{ form.model_number.label(class="form-label") }}{{ form.model_number(class="form-control", placeholder=model_placeholder|default('')) }}</div>
+  <div class="col-md-6">
+    {{ form.serial_number.label(class="form-label") }}
+    {{ form.serial_number(class="form-control mono", placeholder=serial_placeholder|default('')) }}
+    {% for e in form.serial_number.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="col-md-4">{{ form.purchase_date.label(class="form-label") }}{{ form.purchase_date(class="form-control", type="date") }}</div>
+  <div class="col-md-4">{{ form.purchase_price.label(class="form-label") }}{{ form.purchase_price(class="form-control", placeholder=price_placeholder|default('')) }}</div>
+  <div class="col-md-4">{{ form.invoice_number.label(class="form-label") }}{{ form.invoice_number(class="form-control", placeholder=invoice_placeholder|default('')) }}</div>
+  <div class="col-md-6">{{ form.seller_name.label(class="form-label") }}{{ form.seller_name(class="form-control", placeholder=seller_placeholder|default('')) }}</div>
+  <div class="col-md-6">{{ form.seller_location.label(class="form-label") }}{{ form.seller_location(class="form-control", placeholder=loc_placeholder|default('')) }}</div>
+  {% if show_image_inline %}
+    <div class="col-12">{{ form.product_image.label(class="form-label") }}{{ form.product_image(class="form-control") }}</div>
+  {% endif %}
+  <div class="col-12">{{ form.notes.label(class="form-label") }}{{ form.notes(class="form-control", rows=notes_rows|default(2), placeholder=notes_placeholder|default('')) }}</div>
+</div>
