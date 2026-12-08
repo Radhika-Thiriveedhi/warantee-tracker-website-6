@@ -60,3 +60,13 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+@media (max-width: 767.98px) {
+  .cm-kpi-value {
+    font-size: 1.45rem;
+  }
+
+  .cm-table th, .cm-table td {
+    white-space: nowrap;
+  }
+}
