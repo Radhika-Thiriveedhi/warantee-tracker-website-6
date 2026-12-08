@@ -70,3 +70,5 @@ pytest -v
 - **Automated Test Suite**: `pytest -v`
 - **Architecture & Security Guides**: See `docs/ARCHITECTURE.md`, `docs/RBAC_SECURITY.md`, and `docs/API_REFERENCE.md`.
 
+---
+Built and verified collaboratively across `@Radhika-Thiriveedhi`, `@23471a4392`, and `@Ramyasree1725`.
