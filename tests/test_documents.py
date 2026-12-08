@@ -1,28 +1,14 @@
 """Document upload, download, preview, and access control tests."""
 
-from datetime import date
 import io
 from app.models.document import Document
-from app.models.product_category import ProductCategory
-from app.models.user import User
-from app.services.product_service import register_product_with_warranty
-from tests.conftest import login_as
+from tests.conftest import get_seed_actors, login_as, make_registered_product
 
 
 def test_document_upload_download_and_rbac(client, app):
     with app.app_context():
-        customer = User.query.filter_by(email="customer@test.com").first()
-        cat = ProductCategory.query.first()
-        prod = register_product_with_warranty(
-            customer=customer,
-            category_id=cat.id,
-            product_name="OLED Monitor",
-            brand="LG",
-            model_number="27GR95QE",
-            serial_number="LG-DOC-99",
-            purchase_date=date.today(),
-            warranty_duration_months=12,
-        )
+        actors = get_seed_actors()
+        prod = make_registered_product(actors["customer"], actors["category"].id, brand="LG", product_name="OLED Monitor", serial="LG-DOC-99", months=12)
         pid = prod.id
 
     login_as(client, "customer@test.com", "secret123")

@@ -2,13 +2,10 @@
 
 from datetime import date, timedelta
 from app.models.notification import Notification
-from app.models.product_category import ProductCategory
-from app.models.user import User
-from app.services.product_service import register_product_with_warranty
 from app.services.reminder_service import scan_and_send_expiry_reminders
 from app.services.warranty_service import extend_product_warranty
 from app.utils.date_helpers import calculate_expiry_date
-from tests.conftest import login_as
+from tests.conftest import get_seed_actors, login_as, make_registered_product
 
 
 def test_exact_warranty_expiry_math():
@@ -20,19 +17,9 @@ def test_exact_warranty_expiry_math():
 
 def test_extended_warranty_and_reminders(client, app):
     with app.app_context():
-        customer = User.query.filter_by(email="customer@test.com").first()
-        cat = ProductCategory.query.first()
-        # Purchase 350 days ago with 12-month warranty -> expiring in ~15 days!
-        prod = register_product_with_warranty(
-            customer=customer,
-            category_id=cat.id,
-            product_name="Studio Monitor",
-            brand="Dell",
-            model_number="U2723QE",
-            serial_number="DELL-EXP-01",
-            purchase_date=date.today() - timedelta(days=350),
-            warranty_duration_months=12,
-        )
+        actors = get_seed_actors()
+        customer = actors["customer"]
+        prod = make_registered_product(customer, actors["category"].id, brand="Dell", product_name="Studio Monitor", serial="DELL-EXP-01", purchase_date=date.today() - timedelta(days=350), months=12)
         res = scan_and_send_expiry_reminders(user_id=customer.id)
         assert res["total"] == 1
         assert Notification.query.filter_by(

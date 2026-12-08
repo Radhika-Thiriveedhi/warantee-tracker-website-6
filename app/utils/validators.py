@@ -53,17 +53,21 @@ def sanitize_csv_cell(value) -> str:
     return text
 
 
+def _clamp_bounds(num, minimum=None, maximum=None):
+    if minimum is not None:
+        num = max(minimum, num)
+    if maximum is not None:
+        num = min(maximum, num)
+    return num
+
+
 def safe_int(value, default: int = 0, minimum: int | None = None, maximum: int | None = None) -> int:
     """Parse integer safely with optional lower/upper bounds."""
     try:
         num = int(value)
     except (TypeError, ValueError):
         num = default
-    if minimum is not None:
-        num = max(minimum, num)
-    if maximum is not None:
-        num = min(maximum, num)
-    return num
+    return _clamp_bounds(num, minimum, maximum)
 
 
 def safe_float(value, default: float = 0.0, minimum: float | None = None, maximum: float | None = None) -> float:
@@ -74,11 +78,7 @@ def safe_float(value, default: float = 0.0, minimum: float | None = None, maximu
             num = default
     except (TypeError, ValueError):
         num = default
-    if minimum is not None:
-        num = max(minimum, num)
-    if maximum is not None:
-        num = min(maximum, num)
-    return num
+    return _clamp_bounds(num, minimum, maximum)
 
 
 def clamp_rating(value: float, low: float = 1.0, high: float = 5.0) -> float:
