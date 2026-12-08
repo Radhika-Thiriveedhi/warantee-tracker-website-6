@@ -1,28 +1,14 @@
 """Claim submission, status history, edit, and cancellation tests."""
 
-from datetime import date
 from extensions import db
 from app.models.claim import Claim
-from app.models.product_category import ProductCategory
-from app.models.user import User
-from app.services.product_service import register_product_with_warranty
-from tests.conftest import login_as
+from tests.conftest import get_seed_actors, login_as, make_registered_product
 
 
 def test_submit_edit_and_cancel_claim(client, app):
     with app.app_context():
-        customer = User.query.filter_by(email="customer@test.com").first()
-        cat = ProductCategory.query.first()
-        prod = register_product_with_warranty(
-            customer=customer,
-            category_id=cat.id,
-            product_name="MacBook Pro 14",
-            brand="Apple",
-            model_number="MX2H3",
-            serial_number="APL-CLM-01",
-            purchase_date=date.today(),
-            warranty_duration_months=12,
-        )
+        actors = get_seed_actors()
+        prod = make_registered_product(actors["customer"], actors["category"].id, brand="Apple", product_name="MacBook Pro 14", serial="APL-CLM-01", months=12)
         pid = prod.id
 
     login_as(client, "customer@test.com", "secret123")
