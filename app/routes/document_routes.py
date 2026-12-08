@@ -1,7 +1,7 @@
 """Document vault routes for invoices, warranty certificates, and claim files."""
 
 import os
-from flask import Blueprint, abort, flash, redirect, render_template, request, send_file, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -172,3 +172,28 @@ def delete_document(doc_id: int):
     return redirect(
         request.referrer or url_for("products.product_details", product_id=product_id)
     )
+
+
+@document_bp.route("/api/list")
+@login_required
+def api_list_documents():
+    """Return JSON inventory of uploaded documents accessible to current user."""
+    docs = Document.query.join(RegisteredProduct)
+    if current_user.is_customer:
+        docs = docs.filter(RegisteredProduct.customer_id == current_user.id)
+    elif current_user.is_provider and current_user.service_provider:
+        pid = current_user.service_provider.id
+        docs = docs.outerjoin(Claim, Document.claim_id == Claim.id).filter(
+            db.or_(Claim.assigned_provider_id == pid, Document.uploaded_by_id == current_user.id)
+        )
+    rows = docs.order_by(Document.uploaded_at.desc()).all()
+    return jsonify([
+        {
+            "id": d.id,
+            "title": d.title,
+            "document_type": d.document_type,
+            "filename": d.original_filename,
+            "size_bytes": d.file_size_bytes,
+        }
+        for d in rows
+    ])
